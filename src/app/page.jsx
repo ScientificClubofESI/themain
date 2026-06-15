@@ -10,14 +10,14 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <main>
-      <Navbar />
+      {/* <Navbar />
       <Hero />
       <About />
       <Mentors />
-      <Agenda />
+      <Agenda /> */}
       <Sponsors />
-      <Faq />
-      <Footer />
+      {/* <Faq />
+      <Footer /> */}
     </main>
   );
 }
