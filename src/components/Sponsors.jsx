@@ -18,7 +18,7 @@ function resize(breakpoint) {
 export default function Sponsors() {
   const toggle = resize(768);
   return (
-    <section className="h-175 max-sm:h-120 pt-26.5 max-sm:pt-19.5 text-center bg-[#0A0401] overflow-hidden  ">
+    <section id="Sponsor" className=" h-175 max-sm:h-120 pt-26.5 max-sm:pt-19.5 text-center bg-[#0A0401] overflow-hidden  ">
       <h1 className="text-[24px] font-medium text-[#817B79] ">Our Sponsor</h1>
 
       <div className=" flex md:justify-between max-md:items-center max-md:justify-center pt-37.75 max-sm:pt-20">

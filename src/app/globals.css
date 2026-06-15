@@ -10,8 +10,12 @@
   --color-foreground: var(--foreground);
   --breakpoint-phone: 510px ; 
 }
+html {
+  scroll-behavior: smooth;
 
+}
 body {
   background: var(--background);
   color: var(--foreground);
+    
 }
