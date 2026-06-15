@@ -12,25 +12,33 @@ const IMAGES = [
 const INTERVAL_MS = 2000;
 
 const TEXT_LINES = [
-  "The CSE is one of Algeria's largest scientific",   
-  "clubs. Active since 2008, it aims to provide",            
-  "innovative content through hackathons,",   
-  "workshops, training, and social media,",           
-  "fostering a dynamic and engaging learning",        
-  "environment for all passionate about",     
-  "technology and innovation.",                       
+  "The CSE is one of Algeria's largest scientific",
+  "clubs. Active since 2008, it aims to provide",
+  "innovative content through hackathons,",
+  "workshops, training, and social media,",
+  "fostering a dynamic and engaging learning",
+  "environment for all passionate about",
+  "technology and innovation.",
 ];
 
-// Which group each line index belongs to
-const LINE_GROUPS = [0, 1, 1, 2, 3, 4, 4];
 
-const TOTAL_GROUPS = 5;
+const LINE_GROUPS = [0, null, 1, 2, 3, null, 4, 5];    //group different words of the lines
+
+const TOTAL_GROUPS = 6;
+
+const base_brightness = 0.3;
+const rate_brightness = 0.2;
 
 export default function About() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [brightness, setBrightness] = useState(0.3);
   const [activeGroup, setActiveGroup] = useState(-1);
   const sectionRef = useRef(null);
+
+  const groupStyle = (group) => ({
+    color: group <= activeGroup ? '#ffffff' : '#57514E',
+    transition: 'color 0.5s ease-out',
+  });
 
   // Slideshow
   useEffect(() => {
@@ -53,7 +61,7 @@ export default function About() {
         1
       );
 
-      setBrightness(0.3 + progress * 1.2);
+      setBrightness(base_brightness + rate_brightness * 3);
 
       // Groups highlight: start at 20% progress, finish by 50%
       const groupProgress = Math.min(
@@ -100,18 +108,35 @@ export default function About() {
           </span>
 
           <p className="m-0 font-sans text-[clamp(1.3rem,2.2vw,1.8375rem)] font-normal leading-relaxed tracking-widest uppercase max-w-[900px]">
-            {TEXT_LINES.map((line, i) => (
-              <span
-                key={i}
-                className="block"
-                style={{
-                  color: LINE_GROUPS[i] <= activeGroup ? '#ffffff' : '#57514E',
-                  transition: 'color 0.5s ease-out',
-                }}
-              >
-                {line}
-              </span>
-            ))}
+            {TEXT_LINES.map((line, i) => {
+
+              // Line 1: "clubs." -> group 0, rest -> group 1
+              if (i === 1) {
+                return (
+                  <span key={i} className="block">
+                    <span style={groupStyle(0)}>clubs. </span>
+                    <span style={groupStyle(1)}>Active since 2008, it aims to provide</span>
+                  </span>
+                );
+              }
+
+              // Line 5: "environment" -> group 3, rest -> group 4
+              if (i === 5) {
+                return (
+                  <span key={i} className="block">
+                    <span style={groupStyle(3)}>environment </span>
+                    <span style={groupStyle(4)}>for all passionate about</span>
+                  </span>
+                );
+              }
+
+              // Normal lines, single group
+              return (
+                <span key={i} className="block" style={groupStyle(LINE_GROUPS[i])}>
+                  {line}
+                </span>
+              );
+            })}
           </p>
 
         </div>
