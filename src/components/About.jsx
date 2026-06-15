@@ -11,20 +11,40 @@ const IMAGES = [
 
 const INTERVAL_MS = 2000;
 
-const TEXT_LINES = [
-  "The CSE is one of Algeria's largest scientific",
-  "clubs. Active since 2008, it aims to provide",
-  "innovative content through hackathons,",
-  "workshops, training, and social media,",
-  "fostering a dynamic and engaging learning",
-  "environment for all passionate about",
-  "technology and innovation.",
+// ---- DESKTOP layout ----
+const TEXT_LINES_DESKTOP = [
+  "The CSE is one of Algeria's largest scientific", // 0
+  "clubs. Active since 2008, it aims to provide",   // 1 -> split: clubs.(g0) + rest(g1)
+  "innovative content through hackathons,",         // 2 -> g1
+  "workshops, training, and social media,",         // 3 -> g2
+  "fostering a dynamic and engaging learning",      // 4 -> g3
+  "environment for all passionate about",           // 5 -> split: environment(g3) + rest(g4)
+  "technology and innovation.",                     // 6 -> g4
 ];
+// group per line; null = handled by a manual split below
+const LINE_GROUPS_DESKTOP = [0, null, 1, 2, 3, null, 4];
 
+// ---- MOBILE layout ----
+const TEXT_LINES_MOBILE = [
+  "The CSE is one of",                 // 0 -> g0
+  "Algeria's largest",                 // 1 -> g0
+  "scientific clubs.",                 // 2 -> g0
+  "Active since 2008, it",             // 3 -> g1
+  "aims to provide",                   // 4 -> g1
+  "innovative content",                // 5 -> g1
+  "through hackathons.",               // 6 -> g1
+  "Workshops, training,",              // 7 -> g2
+  "and social media,",                 // 8 -> g2
+  "fostering a dynamic",               // 9 -> g3
+  "and engaging",                      // 10 -> g3
+  "learning environment",              // 11 -> g3
+  "for all passionate",                // 12 -> g4
+  "about technology",                  // 13 -> g4
+  "and innovation.",                   // 14 -> g4
+];
+const LINE_GROUPS_MOBILE = [0,0,0, 1,1,1,1, 2,2, 3,3,3, 4,4,4];
 
-const LINE_GROUPS = [0, null, 1, 2, 3, null, 4, 5];    //group different words of the lines
-
-const TOTAL_GROUPS = 6;
+const TOTAL_GROUPS = 5;
 
 const base_brightness = 0.3;
 const rate_brightness = 0.2;
@@ -33,12 +53,22 @@ export default function About() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [brightness, setBrightness] = useState(0.3);
   const [activeGroup, setActiveGroup] = useState(-1);
+  const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef(null);
 
   const groupStyle = (group) => ({
     color: group <= activeGroup ? '#ffffff' : '#57514E',
     transition: 'color 0.5s ease-out',
   });
+
+  // Detect screen size (sm breakpoint = 640px)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   // Slideshow
   useEffect(() => {
@@ -76,6 +106,35 @@ export default function About() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Pick the active layout
+  const TEXT_LINES = isMobile ? TEXT_LINES_MOBILE : TEXT_LINES_DESKTOP;
+  const LINE_GROUPS = isMobile ? LINE_GROUPS_MOBILE : LINE_GROUPS_DESKTOP;
+
+  const renderLine = (line, i) => {
+    // Desktop-only manual splits
+    if (!isMobile && i === 1) {
+      return (
+        <span key={i} className="block">
+          <span style={groupStyle(0)}>clubs. </span>
+          <span style={groupStyle(1)}>Active since 2008, it aims to provide</span>
+        </span>
+      );
+    }
+    if (!isMobile && i === 5) {
+      return (
+        <span key={i} className="block">
+          <span style={groupStyle(3)}>environment </span>
+          <span style={groupStyle(4)}>for all passionate about</span>
+        </span>
+      );
+    }
+    return (
+      <span key={i} className="block" style={groupStyle(LINE_GROUPS[i])}>
+        {line}
+      </span>
+    );
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -108,35 +167,7 @@ export default function About() {
           </span>
 
           <p className="m-0 font-sans text-[clamp(1.3rem,2.2vw,1.8375rem)] font-normal leading-relaxed tracking-widest uppercase max-w-[900px]">
-            {TEXT_LINES.map((line, i) => {
-
-              // Line 1: "clubs." -> group 0, rest -> group 1
-              if (i === 1) {
-                return (
-                  <span key={i} className="block">
-                    <span style={groupStyle(0)}>clubs. </span>
-                    <span style={groupStyle(1)}>Active since 2008, it aims to provide</span>
-                  </span>
-                );
-              }
-
-              // Line 5: "environment" -> group 3, rest -> group 4
-              if (i === 5) {
-                return (
-                  <span key={i} className="block">
-                    <span style={groupStyle(3)}>environment </span>
-                    <span style={groupStyle(4)}>for all passionate about</span>
-                  </span>
-                );
-              }
-
-              // Normal lines, single group
-              return (
-                <span key={i} className="block" style={groupStyle(LINE_GROUPS[i])}>
-                  {line}
-                </span>
-              );
-            })}
+            {TEXT_LINES.map((line, i) => renderLine(line, i))}
           </p>
 
         </div>
