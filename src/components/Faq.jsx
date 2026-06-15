@@ -8,7 +8,8 @@ function Question({index, question, answer}){
   return(
     <div className="flex flex-col w-full items-start justify-center">
       <div className="flex flex-col w-full items-start justify-center">
-        <div className="flex flex-row justify-between items-center w-full py-6 md:py-10 text-lg md:text-[40px] text-[#FBFAFA]">
+        <div className="flex flex-row justify-between items-center w-full py-6 md:py-10 text-lg md:text-[40px] text-[#FBFAFA]"
+            onClick={() => setIsOpen(!isOpen)}>
           <p>{index}. {question}</p>
           <Plus
             className={`w-8 h-8 md:w-12 md:h-12 text-[#57514E] transition-transform duration-300 ${isOpen ? "rotate-45" : "rotate-0"}`}
