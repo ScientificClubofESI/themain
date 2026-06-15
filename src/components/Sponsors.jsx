@@ -27,10 +27,10 @@ export default function Sponsors() {
         )}
 
         {resize(510) ? (
-          <Image src="/3.svg" width={280} height={70} alt="Mobilis" />
+          <Image src="/mobilis.svg" width={280} height={70} alt="Mobilis" />
         ) : (
           <Image
-            src="/3.svg"
+            src="/mobilis.svg" 
             width={618}
             height={146}
             alt="Mobilis"
