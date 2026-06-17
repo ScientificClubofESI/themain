@@ -27,7 +27,7 @@ export default function CurtainReveal({ children }) {
           }
           to {
             clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 65% 100%);
-            transform: translate3d(0, -110%, 0);
+            transform: translate3d(0, -90%, 0);
           }
         }
         @keyframes slideBotLeft {
@@ -37,7 +37,7 @@ export default function CurtainReveal({ children }) {
           }
           to {
             clip-path: polygon(0% 0%, 35% 0%, 65% 100%, 0% 100%);
-            transform: translate3d(0, 110%, 0);
+            transform: translate3d(0, 90%, 0);
           }
         }
       `}</style>
@@ -66,7 +66,7 @@ export default function CurtainReveal({ children }) {
             willChange: "transform, opacity",
           }}
         >
-          <Image src="/logo.svg" alt="The Main logo" width={200} height={100} priority />
+          <Image src="/Logo.svg" alt="The Main logo" width={200} height={100} priority style={{ height: 'auto' }} />
         </div>
 
         {/* Top-right panel — diagonal shape, slides UP + RIGHT */}
@@ -75,6 +75,8 @@ export default function CurtainReveal({ children }) {
           style={animating ? {
             animation: "slideTopRight 1s cubic-bezier(0.76, 0, 0.24, 1) forwards",
             willChange: "transform, clip-path",
+            opacity: phase === "fade" ? 0 : 1,
+            transition: phase === "fade" ? "opacity 0.7s ease" : "none",
           } : {
             clipPath: "polygon(35% 0%, 100% 0%, 100% 100%, 65% 100%)",
           }}
@@ -86,6 +88,8 @@ export default function CurtainReveal({ children }) {
           style={animating ? {
             animation: "slideBotLeft 1s cubic-bezier(0.76, 0, 0.24, 1) forwards",
             willChange: "transform, clip-path",
+            opacity: phase === "fade" ? 0 : 1,
+            transition: phase === "fade" ? "opacity 0.7s ease" : "none",
           } : {
             clipPath: "polygon(0% 0%, 35% 0%, 65% 100%, 0% 100%)",
           }}
