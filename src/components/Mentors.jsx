@@ -12,7 +12,7 @@ export default function Mentors() {
   const [activeIndex, setActiveIndex] = useState(null);
 
   return (
-    <section className="min-h-screen flex items-center justify-center flex-col bg-[#080808] py-16 w-full overflow-hidden">
+    <section id="Mentors" className="min-h-screen flex items-center justify-center flex-col bg-[#080808] py-16 w-full overflow-hidden">
       <h2 className="text-[#817B79] text-3xl md:text-4xl font-medium mb-16">Mentors</h2>
       <div
         className="flex overflow-x-auto gap-5 pb-8 w-full px-8 md:px-16 scroll-smooth snap-x snap-mandatory"

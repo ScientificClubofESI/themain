@@ -27,8 +27,8 @@ export default function Navbar() {
   ];
   return (
     <nav
-      className={`max-lg:pr-10  fixed w-full h-28 pl-20 max-xl:pl-12 items-center flex flex-row justify-between max-lg:text-[42px]  text-white text-[20px] font-medium lg:border-b-[#23201F] lg:border-b-[0.5px] 
-        ${open ? "bg-[#0A0401]" : "bg-[#0A0401]/10  backdrop-blur-[3px] "}
+      className={`max-lg:pr-10 fixed w-full top-0 left-0 z-50 h-28 pl-20 max-xl:pl-12 items-center flex flex-row justify-between max-lg:text-[42px] text-white text-[20px] font-medium lg:border-b-[#23201F] lg:border-b-[0.5px] 
+        ${open ? "bg-[#0A0401]" : "bg-[#0A0401]/10 backdrop-blur-[3px] "}
         `}
     >
       <div className=" h-full items-center flex ">
@@ -84,14 +84,14 @@ export default function Navbar() {
                   <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-white transition-all duration-300 group-hover:w-full"></span>
                 </a>
               ))}
-              <button className="text-[24px] hover:scale-x-101 group bg-[#ED4009] cursor-pointer gap-x-4.5 rounded-[42px] pt-3.5  pb-3.5 pr-6 pl-8 flex flex-row text-center items-center hover:bg-[#f06032] ">
+              <button className="text-[24px] hover:scale-x-101 group bg-[#ED4009] cursor-pointer gap-x-4.5 rounded-[42px] pt-3.5 pb-3.5 pr-6 pl-8 flex flex-row text-center items-center hover:bg-[#FF5722] transition-colors duration-300">
                 <Link href="../register"> Register Now </Link>
 
                 <ArrowUpRight
                   height={30}
                   width={30}
                   strokeWidth={1.5}
-                  className="shrink-0 group-hover:rotate-45 transition-transform  duration-350 "
+                  className="shrink-0 group-hover:rotate-45 transition-transform duration-350"
                 />
               </button>
               <div
@@ -102,7 +102,7 @@ export default function Navbar() {
           }
         </>
       )}
-      <button className="border-l-[#23201F] border-l cursor-pointer p-12 max-xl:p-8 h-full flex items-center max-lg:hidden">
+      <button className="border-l-[#23201F] border-l cursor-pointer p-12 max-xl:p-8 h-full flex items-center max-lg:hidden hover:bg-[#ED4009]/20 transition-colors duration-300">
         <Link href="../register"> Register Now </Link>
       </button>
     </nav>

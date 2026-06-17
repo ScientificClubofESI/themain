@@ -35,7 +35,7 @@ export default function Faq() {
     {question:"What is The Main event ?", answer:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean massa turpis, viverra nec dolor nec, mollis convallis nunc. Donec gravida elit vitae congue pretium. Fusce feugiat libero sed enim imperdiet porttitor."},
   ]
   return (
-    <section className="min-h-screen flex items-center justify-center px-4 text-center bg-[#0A0401]">
+    <section id="FAQs" className="min-h-screen flex items-center justify-center px-4 text-center bg-[#0A0401]">
       <div className="w-full p-6 md:p-16 flex flex-col justify-center items-start gap-14">
         <p className="text-[#817B79] text-2xl">FAQs</p>
         <div className="w-full">

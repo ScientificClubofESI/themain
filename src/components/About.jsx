@@ -137,6 +137,7 @@ export default function About() {
 
   return (
     <section
+      id="About"
       ref={sectionRef}
       className="w-full bg-[#0A0401] flex justify-center items-center py-16 px-4 box-border"
     >

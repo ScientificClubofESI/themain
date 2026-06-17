@@ -99,7 +99,7 @@ export default function Agenda() {
 
   const selectedDay = agendaOfDays[selectedIndex];
   return (
-    <section className=" flex  relative py-5 md:py-10 bg-black px-5 md:pr-10 lg:pr-0 md:pl-10 flex-col gap-2 lg:gap-10 ">
+    <section id="Agenda" className=" flex  relative py-5 md:py-10 bg-black px-5 md:pr-10 lg:pr-0 md:pl-10 flex-col gap-2 lg:gap-10 ">
       <h1 className="text-2xl md:text-2xl capitalize text-muted-foreground font-light ">
         agenda
       </h1>
