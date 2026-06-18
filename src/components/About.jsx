@@ -139,7 +139,7 @@ export default function About() {
     <section
       id="About"
       ref={sectionRef}
-      className="w-full bg-[#0A0401] flex justify-center items-center py-16 px-4 box-border"
+      className="w-full bg-[#0A0401] flex justify-center items-center py-16 px-4 box-border overflow-hidden"
     >
       <div className="relative w-full max-w-[1400px] min-h-[102vh] flex flex-col justify-center overflow-visible">
 
@@ -159,6 +159,12 @@ export default function About() {
 
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-[rgba(14,6,1,0.02)] z-10" />
+
+        {/* Decorative blur - top left */}
+        <div className="absolute top-0 left-0 h-54.5 w-54.5 bg-[#F06032] rounded-full blur-3xl opacity-40 mt-15 -ml-25 max-lg:-ml-40 z-10"></div>
+
+        {/* Decorative blur - bottom right */}
+        <div className="absolute bottom-0 right-0 h-54.5 w-54.5 bg-[#F06032] rounded-full blur-3xl opacity-40 mb-15 -mr-30 max-lg:-mr-40 z-10"></div>
 
         {/* Text content */}
         <div className="relative z-20 flex flex-col items-center text-center px-12 py-20 gap-7">
