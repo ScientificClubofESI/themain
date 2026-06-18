@@ -22,23 +22,22 @@ export default function Sponsors() {
       <h1 className="text-[24px] font-medium text-[#817B79] ">Our Sponsor</h1>
 
       <div className=" flex md:justify-between max-md:items-center max-md:justify-center pt-37.75 max-sm:pt-20">
-        {!toggle && (
-          <div className="h-54.5 w-54.5 bg-[#F06032] rounded-full -mt-15 blur-3xl max-lg:-ml-40 opacity-25 -ml-25 "></div>
-        )}
-
        
-          <Image
-            src="/mobilis.svg" 
-            width={618}
-            height={146}
-            alt="Mobilis"
-            className="max-sm:w-125  max-phone:w-70 max-phone:h-17.5"
-          />
+          <div className="h-54.5 w-54.5 bg-[#F06032] rounded-full -mt-15 blur-3xl max-lg:-ml-40 opacity-25 -ml-25 "></div>
+ 
+
+<Image
+  src="/mobilis.svg"
+  width={618}
+  height={146}
+  alt="Mobilis"
+  className="w-154.5 h-auto max-sm:w-100 max-sm:h-auto max-phone:w-70 max-phone:h-auto"
+/>
         
 
-        {!toggle && (
+       
           <div className="h-54.5 w-54.5 bg-[#F06032] rounded-full  blur-3xl max-lg:-mr-40 opacity-40 -mr-30 "></div>
-        )}
+ 
       </div>
     </section>
   );

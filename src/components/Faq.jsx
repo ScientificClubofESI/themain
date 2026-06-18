@@ -28,12 +28,28 @@ function Question({index, question, answer}){
 }
 
 export default function Faq() {
-  const questions = [
-    {question:"What is The Main event ?", answer:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean massa turpis, viverra nec dolor nec, mollis convallis nunc. Donec gravida elit vitae congue pretium. Fusce feugiat libero sed enim imperdiet porttitor."},
-    {question:"What is The Main event ?", answer:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean massa turpis, viverra nec dolor nec, mollis convallis nunc. Donec gravida elit vitae congue pretium. Fusce feugiat libero sed enim imperdiet porttitor."},
-    {question:"What is The Main event ?", answer:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean massa turpis, viverra nec dolor nec, mollis convallis nunc. Donec gravida elit vitae congue pretium. Fusce feugiat libero sed enim imperdiet porttitor."},
-    {question:"What is The Main event ?", answer:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean massa turpis, viverra nec dolor nec, mollis convallis nunc. Donec gravida elit vitae congue pretium. Fusce feugiat libero sed enim imperdiet porttitor."},
-  ]
+const questions = [
+  {
+    question: "What is THE MAIN event ?",
+    answer:
+      "THE MAIN is a three-day hackathon where participants work in teams to solve real-world challenges through innovative technological solutions. Throughout the event, teams receive guidance from mentors and present their projects to a qualified jury.",
+  },
+  {
+    question: "Who can participate in THE MAIN?",
+    answer:
+      "THE MAIN is open to students and technology enthusiasts who are passionate about innovation, problem-solving, and teamwork.",
+  },
+  {
+    question: "Where and when will THE MAIN take place?",
+    answer:
+      "THE MAIN will take place on June 25th, 26th, and 27th, 2026 at the National Higher School of Computer Science (ESI), Algiers.",
+  },
+  {
+    question: "How many members can a team have?",
+    answer:
+      "Each team must consist of 4 participants. Participants are required to register as a team.",
+  },
+];
   return (
     <section id="FAQs" className="min-h-screen flex items-center justify-center px-4 text-center bg-[#0A0401]">
       <div className="w-full p-6 md:p-16 flex flex-col justify-center items-start gap-14">

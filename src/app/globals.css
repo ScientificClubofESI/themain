@@ -143,3 +143,33 @@ body {
     @apply font-sans;
   }
 }
+
+
+.field-input,
+.field-textarea {
+  display: block;
+  width: 100%;
+  background-color: #FBFAFA08;
+  border-radius: 46px;
+  color: #68615E;
+  border: none;
+  outline: none;
+  padding: 1.1rem 1.75rem;
+  font-size: 1rem;
+  transition: background-color 0.2s ease;
+}
+ 
+.field-input::placeholder,
+.field-textarea::placeholder {
+  color: #68615E;
+}
+ 
+.field-input:focus,
+.field-textarea:focus {
+  background-color: #FBFAFA14;
+}
+ 
+.field-textarea {
+  border-radius: 28px;
+  resize: none;
+}
