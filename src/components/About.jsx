@@ -1,195 +1,242 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useInView,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { ABOUT_IMAGES, ABOUT_PARAGRAPH, ABOUT_STATS } from "@/data/eventData";
+import { EASE_OUT_EXPO } from "@/components/MotionPrimitives";
 
-const IMAGES = [
-  '/Frame13.png',
-  '/Frame14.png',
-  '/Frame15.png',
-  '/Frame16.png',
-];
+const INTERVAL_MS = 3800;
+const WORDS = ABOUT_PARAGRAPH.split(" ");
 
-const INTERVAL_MS = 2000;
+function ScrollWord({ word, index, total, progress }) {
+  const start = (index / total) * 0.65;
+  const end = start + 0.12;
+  const opacity = useTransform(progress, [start, end], [0.22, 1]);
+  const isAccent =
+    word.startsWith("2008") ||
+    word.startsWith("hackathons,") ||
+    word.startsWith("innovation.");
 
-// ---- DESKTOP layout ----
-const TEXT_LINES_DESKTOP = [
-  "The CSE is one of Algeria's largest scientific", // 0
-  "clubs. Active since 2008, it aims to provide",   // 1 -> split: clubs.(g0) + rest(g1)
-  "innovative content through hackathons,",         // 2 -> g1
-  "workshops, training, and social media,",         // 3 -> g2
-  "fostering a dynamic and engaging learning",      // 4 -> g3
-  "environment for all passionate about",           // 5 -> split: environment(g3) + rest(g4)
-  "technology and innovation.",                     // 6 -> g4
-];
-// group per line; null = handled by a manual split below
-const LINE_GROUPS_DESKTOP = [0, null, 1, 2, 3, null, 4];
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={`inline-block mr-[0.28em] transition-colors ${
+        isAccent ? "text-[#FF8A4D]" : "text-white"
+      }`}
+    >
+      {word}
+    </motion.span>
+  );
+}
 
-// ---- MOBILE layout ----
-const TEXT_LINES_MOBILE = [
-  "The CSE is one of",                 // 0 -> g0
-  "Algeria's largest",                 // 1 -> g0
-  "scientific clubs.",                 // 2 -> g0
-  "Active since 2008, it",             // 3 -> g1
-  "aims to provide",                   // 4 -> g1
-  "innovative content",                // 5 -> g1
-  "through hackathons.",               // 6 -> g1
-  "Workshops, training,",              // 7 -> g2
-  "and social media,",                 // 8 -> g2
-  "fostering a dynamic",               // 9 -> g3
-  "and engaging",                      // 10 -> g3
-  "learning environment",              // 11 -> g3
-  "for all passionate",                // 12 -> g4
-  "about technology",                  // 13 -> g4
-  "and innovation.",                   // 14 -> g4
-];
-const LINE_GROUPS_MOBILE = [0,0,0, 1,1,1,1, 2,2, 3,3,3, 4,4,4];
+function AnimatedStat({ value, suffix = "", label, raw = false, delay = 0 }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const [display, setDisplay] = useState(raw ? value - 12 : 0);
 
-const TOTAL_GROUPS = 5;
+  useEffect(() => {
+    if (!inView) return;
+    const from = raw ? value - 12 : 0;
+    const duration = 1100;
+    const start = performance.now();
 
-const base_brightness = 0.3;
-const rate_brightness = 0.2;
+    let raf;
+    const step = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(from + (value - from) * eased));
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+
+    const timer = setTimeout(() => {
+      raf = requestAnimationFrame(step);
+    }, delay * 1000);
+
+    return () => {
+      clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [inView, value, raw, delay]);
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.6, delay, ease: EASE_OUT_EXPO }}
+      className="flex flex-col items-center justify-center rounded-2xl bg-[#0A0401]/55 border border-white/[0.08] backdrop-blur-md px-5 py-6 text-center hover:border-[#ED4009]/40 transition-colors"
+    >
+      <span className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white tabular-nums">
+        {display}
+        <span className="text-[#ED4009]">{suffix}</span>
+      </span>
+      <span className="mt-2 font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-white/55">
+        {label}
+      </span>
+    </motion.div>
+  );
+}
 
 export default function About() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [brightness, setBrightness] = useState(0.3);
-  const [activeGroup, setActiveGroup] = useState(-1);
-  const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef(null);
+  const textRef = useRef(null);
 
-  const groupStyle = (group) => ({
-    color: group <= activeGroup ? '#ffffff' : '#57514E',
-    transition: 'color 0.5s ease-out',
+  const { scrollYProgress: sectionProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const glowY = useTransform(sectionProgress, [0, 1], [-40, 50]);
+  const glowBottomY = useTransform(sectionProgress, [0, 1], [40, -40]);
+  const slashX = useTransform(sectionProgress, [0, 1], [-36, 36]);
+
+  const { scrollYProgress: textProgress } = useScroll({
+    target: textRef,
+    offset: ["start 0.85", "end 0.45"],
   });
 
-  // Detect screen size (sm breakpoint = 640px)
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  // Slideshow
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentIndex(prev => (prev + 1) % IMAGES.length);
+      setCurrentIndex((prev) => (prev + 1) % ABOUT_IMAGES.length);
     }, INTERVAL_MS);
     return () => clearInterval(timer);
-  }, []);
-
-  // Scroll: brightness + group highlight
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!sectionRef.current) return;
-
-      const rect = sectionRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-
-      const progress = Math.min(
-        Math.max((windowHeight - rect.top) / (windowHeight + rect.height), 0),
-        1
-      );
-
-      setBrightness(base_brightness + rate_brightness * 3);
-
-      // Groups highlight: start at 20% progress, finish by 50%
-      const groupProgress = Math.min(
-        Math.max((progress - 0.2) / 0.3, 0),
-        1
-      );
-      setActiveGroup(Math.floor(groupProgress * TOTAL_GROUPS) - 1);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Pick the active layout
-  const TEXT_LINES = isMobile ? TEXT_LINES_MOBILE : TEXT_LINES_DESKTOP;
-  const LINE_GROUPS = isMobile ? LINE_GROUPS_MOBILE : LINE_GROUPS_DESKTOP;
-
-  const renderLine = (line, i) => {
-    // Desktop-only manual splits
-    if (!isMobile && i === 1) {
-      return (
-        <span key={i} className="block">
-          <span style={groupStyle(0)}>clubs. </span>
-          <span style={groupStyle(1)}>Active since 2008, it aims to provide</span>
-        </span>
-      );
-    }
-    if (!isMobile && i === 5) {
-      return (
-        <span key={i} className="block">
-          <span style={groupStyle(3)}>environment </span>
-          <span style={groupStyle(4)}>for all passionate about</span>
-        </span>
-      );
-    }
-    return (
-      <span key={i} className="block" style={groupStyle(LINE_GROUPS[i])}>
-        {line}
-      </span>
-    );
-  };
+  }, [currentIndex]);
 
   return (
     <section
       id="About"
       ref={sectionRef}
-      className="w-full bg-[#0A0401] flex justify-center items-center py-16 px-4 box-border overflow-hidden"
+      className="relative w-full bg-[#0A0401] flex justify-center items-center py-20 md:py-28 px-4 sm:px-6 lg:px-8 overflow-x-clip"
     >
-      <div className="relative w-full max-w-[1400px] min-h-[102vh] flex flex-col justify-center overflow-visible">
+      <div className="relative w-full max-w-[1400px] min-h-[82vh] md:min-h-[88vh] flex flex-col justify-between rounded-[28px] md:rounded-[36px] border border-white/[0.08] bg-[#0F0703] overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.65)]">
+        {/* Crossfading Ken Burns background slideshow */}
+        <div className="absolute inset-0 z-0">
+          <AnimatePresence mode="sync">
+            <motion.div
+              key={ABOUT_IMAGES[currentIndex]}
+              className="absolute inset-0 bg-cover bg-top"
+              style={{
+                backgroundImage: `url(${ABOUT_IMAGES[currentIndex]})`,
+                filter: "brightness(1.65) contrast(1.08) saturate(1.08)",
+              }}
+              initial={{ opacity: 0, scale: 1.09 }}
+              animate={{ opacity: 1, scale: 1.01 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                opacity: { duration: 1.0, ease: "easeInOut" },
+                scale: { duration: 5.5, ease: "easeOut" },
+              }}
+            />
+          </AnimatePresence>
+        </div>
 
-        {/* Crossfading background layers */}
-        {IMAGES.map((src, i) => (
-          <div
-            key={src}
-            className="absolute inset-0 bg-cover bg-top z-0"
-            style={{
-              backgroundImage: `url(${src})`,
-              opacity: i === currentIndex ? 1 : 0,
-              filter: `brightness(${brightness})`,
-              transition: 'opacity 0.7s ease-in-out, filter 0.3s ease-out',
-            }}
-          />
-        ))}
+        {/* Subtle warm edge vignette for text legibility without hiding the photos */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[1] bg-gradient-to-b from-[#0A0401]/45 via-transparent to-[#0A0401]/60"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[1] bg-gradient-to-r from-[#0A0401]/35 via-transparent to-[#0A0401]/35"
+        />
 
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-[rgba(14,6,1,0.02)] z-10" />
+        {/* Parallax decorative orange glows */}
+        <motion.div
+          aria-hidden="true"
+          style={{ y: glowY }}
+          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#F06032] blur-[110px] opacity-35 z-[2]"
+        />
+        <motion.div
+          aria-hidden="true"
+          style={{ y: glowBottomY }}
+          className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#ED4009] blur-[120px] opacity-35 z-[2]"
+        />
 
-        {/* Decorative blur - top left */}
-        <div className="absolute top-0 left-0 h-54.5 w-54.5 bg-[#F06032] rounded-full blur-3xl opacity-40 mt-15 -ml-25 max-lg:-ml-40 z-10"></div>
-
-        {/* Decorative blur - bottom right */}
-        <div className="absolute bottom-0 right-0 h-54.5 w-54.5 bg-[#F06032] rounded-full blur-3xl opacity-40 mb-15 -mr-30 max-lg:-mr-40 z-10"></div>
-
-        {/* Text content */}
-        <div className="relative z-20 flex flex-col items-center text-center px-12 py-20 gap-7">
-
-          <span className="block font-sans text-xl font-normal tracking-widest text-white/70">
+        {/* Top header bar */}
+        <div className="relative z-10 flex items-center justify-between px-6 sm:px-10 md:px-14 pt-8 md:pt-12">
+          <span className="inline-flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.22em] text-[#FF8A4D]">
+            <span className="h-[1px] w-7 bg-[#ED4009]" />
             About CSE
           </span>
 
-          <p className="m-0 font-sans text-[clamp(1.3rem,2.2vw,1.8375rem)] font-normal leading-relaxed tracking-widest uppercase max-w-[900px]">
-            {TEXT_LINES.map((line, i) => renderLine(line, i))}
-          </p>
-
+          {/* Interactive slideshow indicators */}
+          <div className="flex items-center gap-2">
+            {ABOUT_IMAGES.map((_, i) => {
+              const active = i === currentIndex;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Show photo ${i + 1}`}
+                  onClick={() => setCurrentIndex(i)}
+                  className="relative h-1.5 w-7 sm:w-9 rounded-full bg-white/15 overflow-hidden cursor-pointer hover:bg-white/25 transition-colors"
+                >
+                  {active && (
+                    <motion.span
+                      key={`bar-${currentIndex}`}
+                      className="absolute inset-y-0 left-0 bg-[#ED4009] rounded-full"
+                      initial={{ width: "0%" }}
+                      animate={{ width: "100%" }}
+                      transition={{ duration: INTERVAL_MS / 1000, ease: "linear" }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Orange decorative parallelogram */}
+        {/* Center scroll-linked editorial paragraph */}
         <div
-          className="absolute bottom-[-30px] left-1/2 w-[320px] h-[90px] bg-[#ED4009] z-30"
-          style={{
-            transform: 'translateX(-160px) skewX(25deg)',
-            clipPath: 'polygon(0% 35%, 100% 0%, 93% 100%, 3% 88%)',
-          }}
-          aria-hidden="true"
-        />
+          ref={textRef}
+          className="relative z-10 flex flex-col items-center justify-center text-center px-6 sm:px-12 md:px-20 py-14 md:py-20"
+        >
+          <p className="font-display text-[clamp(1.35rem,2.6vw,2.35rem)] font-medium leading-[1.42] tracking-[-0.015em] uppercase max-w-[980px]">
+            {WORDS.map((word, i) => (
+              <ScrollWord
+                key={`${word}-${i}`}
+                word={word}
+                index={i}
+                total={WORDS.length}
+                progress={textProgress}
+              />
+            ))}
+          </p>
+        </div>
 
+        {/* Bottom stats strip */}
+        <div className="relative z-10 px-6 sm:px-10 md:px-14 pb-10 md:pb-14">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {ABOUT_STATS.map((stat, i) => (
+              <AnimatedStat
+                key={stat.label}
+                value={stat.value}
+                suffix={stat.suffix}
+                label={stat.label}
+                raw={stat.raw}
+                delay={i * 0.08}
+              />
+            ))}
+          </div>
+        </div>
       </div>
+
+      {/* Signature slanted orange accent bridging into Mentors */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          x: slashX,
+          clipPath: "polygon(0% 35%, 100% 0%, 93% 100%, 3% 88%)",
+        }}
+        className="pointer-events-none absolute bottom-10 md:bottom-14 left-1/2 -ml-[130px] sm:-ml-[160px] w-[260px] sm:w-[320px] h-[64px] sm:h-[82px] bg-[#ED4009] shadow-[0_12px_50px_rgba(237,64,9,0.5)] z-20 -skew-x-[-25deg]"
+      />
     </section>
   );
 }
