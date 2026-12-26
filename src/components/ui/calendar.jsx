@@ -29,7 +29,7 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "group/calendar bg-black text-white  p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(12)] md:[--cell-size:--spacing(15)] in-data-[slot=card-content]:bg-white in-data-[slot=popover-content]:bg-white",
+        "group/calendar bg-transparent text-white p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(11)] md:[--cell-size:--spacing(13)] in-data-[slot=card-content]:bg-white in-data-[slot=popover-content]:bg-white",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className,
