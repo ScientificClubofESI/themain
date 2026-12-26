@@ -2,100 +2,128 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+
+const SESSION_KEY = "themain_intro_seen";
 
 export default function CurtainReveal({ children }) {
-  const [phase, setPhase] = useState("cover");
+  const [phase, setPhase] = useState("idle"); // idle -> cover -> split -> done
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("reveal"), 900);
-    const t2 = setTimeout(() => setPhase("fade"),   2100);
-    const t3 = setTimeout(() => setPhase("done"),   3000);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const alreadySeen =
+      typeof window !== "undefined" && sessionStorage.getItem(SESSION_KEY);
+
+    if (prefersReduced || alreadySeen) {
+      const doneTimer = setTimeout(() => setPhase("done"), 0);
+      return () => clearTimeout(doneTimer);
+    }
+
+    sessionStorage.setItem(SESSION_KEY, "1");
+    const t0 = setTimeout(() => setPhase("cover"), 0);
+    const t1 = setTimeout(() => setPhase("split"), 650);
+    const t2 = setTimeout(() => setPhase("done"), 1700);
+    return () => {
+      clearTimeout(t0);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, []);
 
-  if (phase === "done") return <>{children}</>;
-
-  const animating = phase === "reveal" || phase === "fade";
+  const showOverlay = phase === "cover" || phase === "split";
 
   return (
     <>
-      <style>{`
-        @keyframes slideTopRight {
-          from {
-            clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 65% 100%);
-            transform: translate3d(0, 0, 0);
-          }
-          to {
-            clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 65% 100%);
-            transform: translate3d(0, -90%, 0);
-          }
-        }
-        @keyframes slideBotLeft {
-          from {
-            clip-path: polygon(0% 0%, 35% 0%, 65% 100%, 0% 100%);
-            transform: translate3d(0, 0, 0);
-          }
-          to {
-            clip-path: polygon(0% 0%, 35% 0%, 65% 100%, 0% 100%);
-            transform: translate3d(0, 90%, 0);
-          }
-        }
-      `}</style>
-
       {children}
 
-      <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
+      <AnimatePresence>
+        {showOverlay && (
+          <motion.div
+            key="curtain"
+            aria-hidden="true"
+            className="fixed inset-0 z-[100] pointer-events-none overflow-hidden"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          >
+            {/* Dark backdrop that fades out during split */}
+            <motion.div
+              className="absolute inset-0 bg-[#0A0401]"
+              animate={{ opacity: phase === "split" ? 0 : 1 }}
+              transition={{ duration: 0.65, delay: 0.15, ease: "easeOut" }}
+            />
 
-        <div
-          className="absolute inset-0 bg-black"
-          style={{
-            opacity: phase === "fade" ? 0 : 1,
-            transition: phase === "fade" ? "opacity 0.7s ease" : "none",
-          }}
-        />
+            {/* Top-right diagonal orange shutter */}
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-br from-[#FF5B24] via-[#ED4009] to-[#C82F00]"
+              style={{
+                clipPath: "polygon(36% 0%, 100% 0%, 100% 100%, 64% 100%)",
+              }}
+              initial={{ y: "0%" }}
+              animate={{ y: phase === "split" ? "-105%" : "0%" }}
+              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+            />
 
-        <div
-          className="absolute inset-0 flex items-center justify-center"
-          style={{
-            opacity: phase === "cover" ? 0 : phase === "fade" ? 0 : 1,
-            transform:
-              phase === "cover"  ? "scale(0.55)" :
-              phase === "reveal" ? "scale(2.2)"  :
-                                   "scale(2.5)",
-            transition: "transform 1.1s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.4s ease",
-            willChange: "transform, opacity",
-          }}
-        >
-          <Image src="/Logo.svg" alt="The Main logo" width={200} height={100} priority style={{ height: 'auto' }} />
-        </div>
+            {/* Bottom-left diagonal orange shutter */}
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-tr from-[#C82F00] via-[#ED4009] to-[#FF5B24]"
+              style={{
+                clipPath: "polygon(0% 0%, 36% 0%, 64% 100%, 0% 100%)",
+              }}
+              initial={{ y: "0%" }}
+              animate={{ y: phase === "split" ? "105%" : "0%" }}
+              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+            />
 
-        {/* Top-right panel — diagonal shape, slides UP + RIGHT */}
-        <div
-          className="absolute inset-0 bg-[#ED4009]"
-          style={animating ? {
-            animation: "slideTopRight 1s cubic-bezier(0.76, 0, 0.24, 1) forwards",
-            willChange: "transform, clip-path",
-            opacity: phase === "fade" ? 0 : 1,
-            transition: phase === "fade" ? "opacity 0.7s ease" : "none",
-          } : {
-            clipPath: "polygon(35% 0%, 100% 0%, 100% 100%, 65% 100%)",
-          }}
-        />
+            {/* Glowing diagonal seam flash before split */}
+            <motion.div
+              className="absolute inset-0 flex items-center justify-center"
+              initial={{ opacity: 0 }}
+              animate={{
+                opacity: phase === "cover" ? [0, 1, 0.8] : 0,
+              }}
+              transition={{ duration: 0.55 }}
+            >
+              <div className="h-[140vh] w-[2px] -rotate-[16deg] bg-white/80 shadow-[0_0_24px_rgba(255,255,255,0.9)]" />
+            </motion.div>
 
-        {/* Bottom-left panel — diagonal shape, slides DOWN + LEFT */}
-        <div
-          className="absolute inset-0 bg-[#ED4009]"
-          style={animating ? {
-            animation: "slideBotLeft 1s cubic-bezier(0.76, 0, 0.24, 1) forwards",
-            willChange: "transform, clip-path",
-            opacity: phase === "fade" ? 0 : 1,
-            transition: phase === "fade" ? "opacity 0.7s ease" : "none",
-          } : {
-            clipPath: "polygon(0% 0%, 35% 0%, 65% 100%, 0% 100%)",
-          }}
-        />
-
-      </div>
+            {/* Center logo mark scaling cleanly out */}
+            <motion.div
+              className="absolute inset-0 flex flex-col items-center justify-center gap-6"
+              initial={{ opacity: 0, scale: 0.86 }}
+              animate={
+                phase === "split"
+                  ? { opacity: 0, scale: 1.45 }
+                  : { opacity: 1, scale: 1 }
+              }
+              transition={{
+                duration: phase === "split" ? 0.55 : 0.45,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <Image
+                src="/Logo.svg"
+                alt="THE MAIN logo"
+                width={230}
+                height={52}
+                priority
+                className="drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+                style={{ height: "auto" }}
+              />
+              {/* Thin loading bar */}
+              <div className="w-40 h-[2px] rounded-full bg-black/25 overflow-hidden">
+                <motion.div
+                  className="h-full bg-white rounded-full"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: "0%" }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
