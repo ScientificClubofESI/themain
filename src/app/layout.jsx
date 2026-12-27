@@ -2,6 +2,7 @@ import "./globals.css";
 import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 import CurtainReveal from "@/components/loading";
+import { BurnTransitionProvider } from "@/components/BurnTransition";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -34,9 +35,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={cn("font-sans", inter.variable)}>
       <body>
-        <CurtainReveal>
-          {children}
-        </CurtainReveal>
+        <BurnTransitionProvider>
+          <CurtainReveal>
+            {children}
+          </CurtainReveal>
+        </BurnTransitionProvider>
       </body>
     </html>
   );

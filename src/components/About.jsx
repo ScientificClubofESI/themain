@@ -1,194 +1,203 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from "react";
 
-const IMAGES = [
-  '/Frame13.png',
-  '/Frame14.png',
-  '/Frame15.png',
-  '/Frame16.png',
+const IMAGES = ["/Frame13.png", "/Frame14.png", "/Frame15.png", "/Frame16.png"];
+
+const STORY_SEGMENTS = [
+  "The CSE is one of Algeria's largest scientific clubs.",
+  "Active since 2008, it aims to provide innovative content",
+  "through hackathons, workshops, training, and social media,",
+  "fostering a dynamic and engaging learning environment",
+  "for all passionate about technology and innovation.",
 ];
-
-const INTERVAL_MS = 2000;
-
-// ---- DESKTOP layout ----
-const TEXT_LINES_DESKTOP = [
-  "The CSE is one of Algeria's largest scientific", // 0
-  "clubs. Active since 2008, it aims to provide",   // 1 -> split: clubs.(g0) + rest(g1)
-  "innovative content through hackathons,",         // 2 -> g1
-  "workshops, training, and social media,",         // 3 -> g2
-  "fostering a dynamic and engaging learning",      // 4 -> g3
-  "environment for all passionate about",           // 5 -> split: environment(g3) + rest(g4)
-  "technology and innovation.",                     // 6 -> g4
-];
-// group per line; null = handled by a manual split below
-const LINE_GROUPS_DESKTOP = [0, null, 1, 2, 3, null, 4];
-
-// ---- MOBILE layout ----
-const TEXT_LINES_MOBILE = [
-  "The CSE is one of",                 // 0 -> g0
-  "Algeria's largest",                 // 1 -> g0
-  "scientific clubs.",                 // 2 -> g0
-  "Active since 2008, it",             // 3 -> g1
-  "aims to provide",                   // 4 -> g1
-  "innovative content",                // 5 -> g1
-  "through hackathons.",               // 6 -> g1
-  "Workshops, training,",              // 7 -> g2
-  "and social media,",                 // 8 -> g2
-  "fostering a dynamic",               // 9 -> g3
-  "and engaging",                      // 10 -> g3
-  "learning environment",              // 11 -> g3
-  "for all passionate",                // 12 -> g4
-  "about technology",                  // 13 -> g4
-  "and innovation.",                   // 14 -> g4
-];
-const LINE_GROUPS_MOBILE = [0,0,0, 1,1,1,1, 2,2, 3,3,3, 4,4,4];
-
-const TOTAL_GROUPS = 5;
-
-const base_brightness = 0.3;
-const rate_brightness = 0.2;
 
 export default function About() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [brightness, setBrightness] = useState(0.3);
-  const [activeGroup, setActiveGroup] = useState(-1);
-  const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeGroup, setActiveGroup] = useState(-1);
 
-  const groupStyle = (group) => ({
-    color: group <= activeGroup ? '#ffffff' : '#57514E',
-    transition: 'color 0.5s ease-out',
-  });
-
-  // Detect screen size (sm breakpoint = 640px)
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+    let rafId = 0;
 
-  // Slideshow
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex(prev => (prev + 1) % IMAGES.length);
-    }, INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Scroll: brightness + group highlight
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!sectionRef.current) return;
-
-      const rect = sectionRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-
-      const progress = Math.min(
-        Math.max((windowHeight - rect.top) / (windowHeight + rect.height), 0),
-        1
-      );
-
-      setBrightness(base_brightness + rate_brightness * 3);
-
-      // Groups highlight: start at 20% progress, finish by 50%
-      const groupProgress = Math.min(
-        Math.max((progress - 0.2) / 0.3, 0),
-        1
-      );
-      setActiveGroup(Math.floor(groupProgress * TOTAL_GROUPS) - 1);
+    const update = () => {
+      rafId = 0;
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+      const textProgress = Math.min(Math.max((progress - 0.14) / 0.34, 0), 1);
+      const next = Math.floor(textProgress * STORY_SEGMENTS.length);
+      setActiveGroup((prev) => (prev === next ? prev : next));
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
-  // Pick the active layout
-  const TEXT_LINES = isMobile ? TEXT_LINES_MOBILE : TEXT_LINES_DESKTOP;
-  const LINE_GROUPS = isMobile ? LINE_GROUPS_MOBILE : LINE_GROUPS_DESKTOP;
-
-  const renderLine = (line, i) => {
-    // Desktop-only manual splits
-    if (!isMobile && i === 1) {
-      return (
-        <span key={i} className="block">
-          <span style={groupStyle(0)}>clubs. </span>
-          <span style={groupStyle(1)}>Active since 2008, it aims to provide</span>
-        </span>
-      );
-    }
-    if (!isMobile && i === 5) {
-      return (
-        <span key={i} className="block">
-          <span style={groupStyle(3)}>environment </span>
-          <span style={groupStyle(4)}>for all passionate about</span>
-        </span>
-      );
-    }
-    return (
-      <span key={i} className="block" style={groupStyle(LINE_GROUPS[i])}>
-        {line}
-      </span>
-    );
+  const stepPhoto = (dir) => {
+    setActiveIdx((prev) => (prev + dir + IMAGES.length) % IMAGES.length);
   };
 
   return (
     <section
       id="About"
       ref={sectionRef}
-      className="w-full bg-[#0A0401] flex justify-center items-center py-16 px-4 box-border overflow-hidden"
+      className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 lg:px-12 overflow-hidden"
     >
-      <div className="relative w-full max-w-[1400px] min-h-[102vh] flex flex-col justify-center overflow-visible">
+      {/* Ambient warm depth wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-40 top-1/2 -translate-y-1/2 h-[540px] w-[540px] rounded-full opacity-35 blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(237,64,9,0.28) 0%, rgba(237,64,9,0.06) 45%, transparent 72%)",
+        }}
+      />
 
-        {/* Crossfading background layers */}
-        {IMAGES.map((src, i) => (
-          <div
-            key={src}
-            className="absolute inset-0 bg-cover bg-top z-0"
-            style={{
-              backgroundImage: `url(${src})`,
-              opacity: i === currentIndex ? 1 : 0,
-              filter: `brightness(${brightness})`,
-              transition: 'opacity 0.7s ease-in-out, filter 0.3s ease-out',
-            }}
-          />
-        ))}
+      <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        {/* Left: Scroll-lit About CSE story */}
+        <div className="lg:col-span-6 flex flex-col items-start gap-7">
+          <div className="inline-flex items-center gap-3">
+            <span className="h-px w-8 bg-gradient-to-r from-[#ED4009] to-[#FFAE38]" />
+            <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#FFAE38]">
+              About CSE
+            </h2>
+          </div>
 
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-[rgba(14,6,1,0.02)] z-10" />
-
-        {/* Decorative blur - top left */}
-        <div className="absolute top-0 left-0 h-54.5 w-54.5 bg-[#F06032] rounded-full blur-3xl opacity-40 mt-15 -ml-25 max-lg:-ml-40 z-10"></div>
-
-        {/* Decorative blur - bottom right */}
-        <div className="absolute bottom-0 right-0 h-54.5 w-54.5 bg-[#F06032] rounded-full blur-3xl opacity-40 mb-15 -mr-30 max-lg:-mr-40 z-10"></div>
-
-        {/* Text content */}
-        <div className="relative z-20 flex flex-col items-center text-center px-12 py-20 gap-7">
-
-          <span className="block font-sans text-xl font-normal tracking-widest text-white/70">
-            About CSE
-          </span>
-
-          <p className="m-0 font-sans text-[clamp(1.3rem,2.2vw,1.8375rem)] font-normal leading-relaxed tracking-widest uppercase max-w-[900px]">
-            {TEXT_LINES.map((line, i) => renderLine(line, i))}
+          <p className="text-[clamp(1.45rem,2.45vw,2.2rem)] font-semibold leading-[1.38] tracking-tight">
+            {STORY_SEGMENTS.map((seg, i) => (
+              <span
+                key={seg}
+                className="transition-colors duration-500 ease-out"
+                style={{
+                  color: i <= activeGroup ? "#F5ECE2" : "rgba(245, 236, 226, 0.24)",
+                }}
+              >
+                {seg}{" "}
+              </span>
+            ))}
           </p>
 
+          {/* Sleek filmstrip deck controls */}
+          <div className="flex items-center gap-4 pt-2">
+            <button
+              type="button"
+              onClick={() => stepPhoto(-1)}
+              aria-label="Previous photo"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-[#ED4009]/50 hover:bg-[#ED4009]/12 text-[#F5ECE2] transition-all duration-200 cursor-pointer"
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M10 3.2L5.2 8L10 12.8"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+
+            <div className="flex items-center gap-2">
+              {IMAGES.map((src, i) => {
+                const active = i === activeIdx;
+                return (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    aria-label={`View photo ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      active
+                        ? "w-8 bg-gradient-to-r from-[#ED4009] to-[#FFAE38] shadow-[0_0_12px_rgba(237,64,9,0.65)]"
+                        : "w-2 bg-white/20 hover:bg-white/40"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => stepPhoto(1)}
+              aria-label="Next photo"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-[#ED4009]/50 hover:bg-[#ED4009]/12 text-[#F5ECE2] transition-all duration-200 cursor-pointer"
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M6 3.2L10.8 8L6 12.8"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+
+            <span className="ml-2 text-xs font-mono tracking-widest text-white/40 tabular-nums">
+              {String(activeIdx + 1).padStart(2, "0")} / {String(IMAGES.length).padStart(2, "0")}
+            </span>
+          </div>
         </div>
 
-        {/* Orange decorative parallelogram */}
-        <div
-          className="absolute bottom-[-30px] left-1/2 w-[320px] h-[90px] bg-[#ED4009] z-30"
-          style={{
-            transform: 'translateX(-160px) skewX(25deg)',
-            clipPath: 'polygon(0% 35%, 100% 0%, 93% 100%, 3% 88%)',
-          }}
-          aria-hidden="true"
-        />
+        {/* Right: 3D layered depth photo deck */}
+        <div className="lg:col-span-6">
+          <div
+            className="relative mx-auto w-full max-w-[540px] aspect-[4/3]"
+            style={{ perspective: "1400px" }}
+          >
+            {IMAGES.map((src, i) => {
+              const offset = (i - activeIdx + IMAGES.length) % IMAGES.length;
+              const isFront = offset === 0;
+              const tx = offset * 18;
+              const ty = offset * 10;
+              const tz = -offset * 55;
+              const rotY = offset * -2.2;
+              const rotZ = offset === 0 ? 0 : offset % 2 === 1 ? 2.2 : -1.8;
 
+              return (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setActiveIdx(i)}
+                  aria-label={`Select photo ${i + 1}`}
+                  style={{
+                    transform: `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`,
+                    zIndex: IMAGES.length - offset,
+                    opacity: isFront ? 1 : Math.max(0.28, 0.72 - offset * 0.16),
+                    boxShadow: isFront
+                      ? "0 30px 70px -20px rgba(0,0,0,0.85), 0 0 0 1px rgba(237,64,9,0.28), 0 0 40px -16px rgba(237,64,9,0.4)"
+                      : "0 20px 50px -24px rgba(0,0,0,0.8)",
+                  }}
+                  className="absolute inset-0 w-full h-full rounded-[22px] overflow-hidden border border-white/[0.1] bg-[#120A07] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer group"
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    className={`w-full h-full object-cover object-top transition-all duration-500 ${
+                      isFront
+                        ? "grayscale-0 scale-100"
+                        : "grayscale brightness-50 group-hover:brightness-75"
+                    }`}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0401]/65 via-transparent to-white/[0.04]"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

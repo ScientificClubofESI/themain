@@ -1,34 +1,8 @@
-"use client"
+"use client";
+
 import { useState } from "react";
-import { Plus } from "lucide-react";
 
-
-function Question({index, question, answer}){
-  const [isOpen, setIsOpen] = useState(false);
-  return(
-    <div className="flex flex-col w-full items-start justify-center">
-      <div className="flex flex-col w-full items-start justify-center">
-        <div className="flex flex-row justify-between items-center w-full py-6 md:py-10 text-lg md:text-[40px] text-[#FBFAFA]"
-            onClick={() => setIsOpen(!isOpen)}>
-          <p>{index}. {question}</p>
-          <Plus
-            className={`w-8 h-8 md:w-12 md:h-12 text-[#57514E] transition-transform duration-300 ${isOpen ? "rotate-45" : "rotate-0"}`}
-            onClick={() => setIsOpen(!isOpen)}
-          />
-        </div>
-        <div className={`w-full h-px ${isOpen ? "bg-[#F3805B]" : "bg-[#817B79]"}`}></div>
-        {isOpen && (
-          <div className="w-full py-6 text-start text-sm md:text-[20px] text-[#817B79] px-5 md:px-10">
-            {answer}
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
-export default function Faq() {
-const questions = [
+const QUESTIONS = [
   {
     question: "What is THE MAIN event ?",
     answer:
@@ -50,18 +24,106 @@ const questions = [
       "Each team must consist of 4 participants. Participants are required to register as a team.",
   },
 ];
+
+export default function Faq() {
+  const [openIndex, setOpenIndex] = useState(0);
+
   return (
-    <section id="FAQs" className="min-h-screen flex items-center justify-center px-4 text-center bg-[#0A0401]">
-      <div className="w-full p-6 md:p-16 flex flex-col justify-center items-start gap-14">
-        <p className="text-[#817B79] text-2xl">FAQs</p>
-        <div className="w-full">
-          {questions.map((item, index) =>(
-            <Question key={index}
-                      index={index+1}
-                      question={item.question}
-                      answer={item.answer}
-            />
-          ))}
+    <section
+      id="FAQs"
+      className="relative bg-transparent py-24 sm:py-32 px-5 sm:px-8 lg:px-12 overflow-hidden"
+    >
+      <div className="relative z-10 max-w-4xl mx-auto">
+        <div className="flex items-end justify-between gap-4 mb-12 sm:mb-14">
+          <div>
+            <div className="inline-flex items-center gap-3 mb-3">
+              <span className="h-px w-8 bg-gradient-to-r from-[#ED4009] to-[#FFAE38]" />
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#FFAE38]">
+                05
+              </span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#F5ECE2]">
+              FAQs
+            </h2>
+          </div>
+
+          <span className="font-mono text-xs sm:text-sm tracking-widest text-white/40 tabular-nums pb-1">
+            {openIndex >= 0 ? String(openIndex + 1).padStart(2, "0") : "00"} /{" "}
+            {String(QUESTIONS.length).padStart(2, "0")}
+          </span>
+        </div>
+
+        {/* Hairline focus-rail exclusive accordion */}
+        <div className="border-t border-white/[0.1]">
+          {QUESTIONS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div
+                key={item.question}
+                className="relative border-b border-white/[0.1] transition-colors duration-300"
+              >
+                {/* Left vertical glowing ember bar */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-0 top-0 bottom-0 w-[2px] origin-top transition-all duration-300 ${
+                    isOpen
+                      ? "opacity-100 scale-y-100 bg-gradient-to-b from-[#FFAE38] via-[#ED4009] to-transparent shadow-[0_0_12px_rgba(237,64,9,0.75)]"
+                      : "opacity-0 scale-y-0"
+                  }`}
+                />
+
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                  className="group w-full flex items-center justify-between gap-6 py-6 sm:py-7 pl-4 sm:pl-6 pr-2 text-left cursor-pointer"
+                >
+                  <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
+                    <span
+                      className={`font-mono text-xs tracking-widest tabular-nums shrink-0 transition-colors duration-300 ${
+                        isOpen ? "text-[#FFAE38]" : "text-white/30 group-hover:text-white/55"
+                      }`}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+
+                    <span
+                      className={`text-lg sm:text-xl lg:text-[22px] font-semibold leading-snug tracking-tight transition-colors duration-300 ${
+                        isOpen ? "text-white" : "text-[#F5ECE2]/80 group-hover:text-white"
+                      }`}
+                    >
+                      {item.question}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                      isOpen
+                        ? "border-[#ED4009]/60 bg-[#ED4009]/15 text-[#FFAE38] rotate-45"
+                        : "border-white/12 bg-white/[0.03] text-white/60 group-hover:border-white/30 group-hover:text-white"
+                    }`}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M8 2.5V13.5M2.5 8H13.5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+
+                <div className="faq-answer-grid" data-open={isOpen ? "true" : "false"}>
+                  <div className="faq-answer-inner">
+                    <p className="pl-12 sm:pl-[68px] pr-6 sm:pr-14 pb-7 text-sm sm:text-base leading-relaxed text-white/65">
+                      {item.answer}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

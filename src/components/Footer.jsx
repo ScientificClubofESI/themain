@@ -1,62 +1,85 @@
 "use client";
- 
-import React from "react";
+
+import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useBurnTransition } from "./BurnTransition";
 
-
-
- 
-const ArrowUpRight = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path
-      d="M3 13L13 3M13 3H5M13 3V11"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
- 
 const ArrowUp = () => (
-  <svg width="26" height="26" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg width="20" height="20" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
-      d="M9 15V3M9 3L3 9M9 3l6 6"
+      d="M9 15V3M9 3L3.5 8.5M9 3l5.5 5.5"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </svg>
 );
-
-
 
 const socialLinks = [
-  { label: "Facebook",  href: "https://www.facebook.com/club.scientifique.esi/" },
+  { label: "Facebook", href: "https://www.facebook.com/club.scientifique.esi/" },
   { label: "Instagram", href: "https://www.instagram.com/cse.club/" },
-  { label: "LinkedIn",  href: "https://www.linkedin.com/company/cse-club/" },
-  { label: "Youtube",   href: "https://www.youtube.com/channel/UCHgeF6ELJW0Pt1vYoAomCig" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/cse-club/" },
+  { label: "Youtube", href: "https://www.youtube.com/channel/UCHgeF6ELJW0Pt1vYoAomCig" },
 ];
- 
+
 const contactLinks = [
-  { label: "cse.club",   href: "https://cse.club" },
+  { label: "cse.club", href: "https://cse.club" },
   { label: "cse@esi.dz", href: "mailto:cse@esi.dz" },
 ];
 
- 
-
 export default function Footer() {
+  const [glow, setGlow] = useState({ x: 50, y: 50, active: false });
+  const burn = useBurnTransition();
+
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const handleRegisterClick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!burn?.triggerBurn) return;
+    e.preventDefault();
+    burn.triggerBurn("/register", e.clientX, e.clientY);
+  };
+
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setGlow({
+      x: ((e.clientX - rect.left) / rect.width) * 100,
+      y: ((e.clientY - rect.top) / rect.height) * 100,
+      active: true,
+    });
+  };
+
   return (
-    
-    <footer className="bg-[#0A0401] text-white  px-6 pt-8 pb-7 md:px-28 md:pt-16 md:pb-8">
- 
-      
-      <div className="flex items-center justify-between mb-10">
-          <a
+    <footer
+      onPointerMove={handleMove}
+      onPointerLeave={() => setGlow((g) => ({ ...g, active: false }))}
+      className="relative bg-transparent text-white px-5 sm:px-8 lg:px-12 pt-16 pb-10 overflow-hidden"
+    >
+      {/* Subtle cursor-following ambient ember wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        style={{
+          opacity: glow.active ? 1 : 0.45,
+          background: `radial-gradient(640px circle at ${glow.x}% ${glow.y}%, rgba(237,64,9,0.12), transparent 68%)`,
+        }}
+      />
+
+      {/* Hairline gradient top divider */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 max-w-7xl mx-auto h-px bg-gradient-to-r from-transparent via-white/15 to-transparent mb-14"
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto">
+        {/* Top Action Row: Register Now (burn effect only, no ball throw) + Scroll to Top */}
+        <div className="flex items-center justify-between gap-4 mb-16">
+          <Link
             href="/register"
-            className="group inline-flex items-center gap-4 rounded-full bg-[#23201F] hover:bg-[#F06032] text-white  text-base md:text-[24px] px-7 py-3.5 transition-colors"
+            onClick={handleRegisterClick}
+            className="group inline-flex items-center gap-4 rounded-full bg-[#ED4009] hover:bg-[#F06032] text-white text-base md:text-xl font-semibold px-8 py-3.5 transition-colors duration-200"
           >
             Register Now
             <span className="relative w-5 h-5 inline-block overflow-hidden">
@@ -68,83 +91,72 @@ export default function Footer() {
                 className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rotate-0 group-hover:rotate-45"
               />
             </span>
-          </a>
- 
-        <button
-          onClick={scrollToTop}
-          aria-label="Scroll to top"
-          className="flex items-center justify-center w-18 h-18 bg-white/[0.12] hover:bg-[#F06032] transition-colors rounded-full shrink-0"
-        >
-          <ArrowUp />
-        </button>
-      </div>
- 
-      
-      <div className="flex flex-col items-center text-center gap-10 md:flex-row md:items-end md:justify-between md:text-left mb-10">
- 
-        {/* Headline */}
-        <h2 className="text-[clamp(45px,7.9vw,55px)] md:text-[clamp(75px,7.9vw,80px)] font-medium md:leading-[1.5] tracking-tight">
-          Where Challenges<br />
-          Find <span className="text-[#E8470A]">Solutions</span>
-        </h2>
- 
-        {/* Contact block */}
-        <div className="flex flex-col items-center md:items-end shrink-0">
-          {/* Logos */}
-          <div className="flex items-center gap-3 mb-4">
-            
-            <Image
-              src="/Vector.svg"
-              alt="The main"
-              width={120}
-              height={120}
-            />
-            <Image
-              src="/Simple.svg"
-              alt="CSE logo"
-              width={120}
-              height={120}
-            />
+          </Link>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Scroll to top"
+            className="flex items-center justify-center w-12 h-12 rounded-full border border-white/14 bg-white/[0.04] hover:border-[#ED4009]/55 hover:bg-[#ED4009]/12 text-[#F5ECE2] transition-all duration-200 shrink-0 cursor-pointer"
+          >
+            <ArrowUp />
+          </button>
+        </div>
+
+        {/* Main Statement + Contact Column */}
+        <div className="flex flex-col items-center text-center gap-12 md:flex-row md:items-end md:justify-between md:text-left mb-16">
+          <div>
+            <h2 className="text-[clamp(2.5rem,6.4vw,4.9rem)] font-bold leading-[1.08] tracking-tight text-[#F5ECE2]">
+              Where Challenges
+              <br />
+              Find{" "}
+              <span className="bg-gradient-to-r from-[#ED4009] via-[#FF7E2B] to-[#FFAE38] bg-clip-text text-transparent">
+                Solutions
+              </span>
+            </h2>
           </div>
- 
-          {/* Get in touch */}
-          <p className="text-[30px] font-medium mb-3">Get in touch</p>
- 
-          {/* Social links */}
-          <div className="flex flex-wrap justify-center md:justify-end gap-4 mb-1.5">
-            {socialLinks.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white/50 hover:text-white transition-colors text-sm md:text-md"
-              >
-                {l.label}
-              </a>
-            ))}
-          </div>
- 
-          {/* Contact links */}
-          <div className="flex flex-wrap justify-center md:justify-end gap-4">
-            {contactLinks.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                className="text-white/50 hover:text-white transition-colors text-sm md:text-md"
-              >
-                {l.label}
-              </a>
-            ))}
+
+          <div className="flex flex-col items-center md:items-end shrink-0 gap-4">
+            <div className="flex items-center gap-3">
+              <Image src="/Vector.svg" alt="The main" width={96} height={96} />
+              <Image src="/Simple.svg" alt="CSE logo" width={96} height={96} />
+            </div>
+
+            <p className="text-xl font-semibold text-[#F5ECE2]">Get in touch</p>
+
+            <div className="flex flex-wrap justify-center md:justify-end gap-4 text-sm font-medium">
+              {socialLinks.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/55 hover:text-[#F5ECE2] transition-colors"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap justify-center md:justify-end gap-4 text-sm font-medium">
+              {contactLinks.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  className="text-[#FF8C4A] hover:text-[#FFAE38] transition-colors"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
- 
-      {/* ── Copyright ──*/}
-      <p className="text-center text-white/35 text-sm md:text-lg border-t border-white/[0.07] pt-6">
-        Copyright © 2026 Club Scientifique de l&rsquo;ESI. All Rights Reserved.
-      </p>
 
+        {/* Copyright */}
+        <p className="text-center text-white/40 text-xs sm:text-sm border-t border-white/[0.08] pt-6">
+          Copyright © 2026 Club Scientifique de l&rsquo;ESI. All Rights Reserved.
+        </p>
+      </div>
     </footer>
   );
 }

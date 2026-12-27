@@ -6,18 +6,35 @@ import Agenda from "@/components/Agenda";
 import Sponsors from "@/components/Sponsors";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
+import AmbientEmbers from "@/components/AmbientEmbers";
+import ScrollEmberRail from "@/components/ScrollEmberRail";
+import Reveal from "@/components/Reveal";
 
 export default function Home() {
   return (
-    <main className="pt-12 bg-[#0A0401]">
+    <main className="relative pt-12 bg-[#0A0401]">
+      <AmbientEmbers />
       <Navbar />
+      <ScrollEmberRail />
       <Hero />
-      <About />
-      <Mentors />
-      <Agenda />
-      <Sponsors />
-      <Faq />
-      <Footer />
+      <Reveal>
+        <About />
+      </Reveal>
+      <Reveal>
+        <Mentors />
+      </Reveal>
+      <Reveal>
+        <Agenda />
+      </Reveal>
+      <Reveal>
+        <Sponsors />
+      </Reveal>
+      <Reveal>
+        <Faq />
+      </Reveal>
+      <Reveal>
+        <Footer />
+      </Reveal>
     </main>
   );
 }

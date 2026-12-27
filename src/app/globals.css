@@ -3,6 +3,15 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -90,6 +99,15 @@ html {
 }
 html {
   scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .dark {
@@ -129,7 +147,14 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-x: clip;
+}
 
+::selection {
+  background: rgba(237, 64, 9, 0.36);
+  color: #fffaf5;
 }
 
 @layer base {
@@ -172,4 +197,347 @@ body {
 .field-textarea {
   border-radius: 28px;
   resize: none;
+}
+
+@keyframes logoDrawLoop {
+  0% {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+    stroke-opacity: 0.95;
+  }
+  30% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+    stroke-opacity: 1;
+  }
+  44% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0.95;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+  74% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+    stroke-opacity: 0.9;
+  }
+  96%, 100% {
+    stroke-dashoffset: -1;
+    fill-opacity: 0;
+    stroke-opacity: 0.9;
+  }
+}
+
+.logo-draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation: logoDrawLoop 4.8s cubic-bezier(0.42, 0, 0.22, 1) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-draw-path {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+
+/* Navbar modern smoked-glass floating dock + rotating molten ember rim */
+@property --ember-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes emberSpin {
+  to {
+    --ember-angle: 360deg;
+  }
+}
+
+@keyframes emberBloom {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translateX(-50%) scaleX(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.08);
+  }
+}
+
+@keyframes fireTextSweep {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+.nav-active-capsule {
+  background:
+    linear-gradient(180deg, rgba(28, 12, 6, 0.96) 0%, rgba(18, 7, 4, 0.98) 100%) padding-box,
+    conic-gradient(
+      from var(--ember-angle),
+      rgba(237, 64, 9, 0.16) 0deg,
+      rgba(237, 64, 9, 0.35) 140deg,
+      #ed4009 215deg,
+      #ff9f2e 265deg,
+      #ffe5a0 288deg,
+      #ed4009 325deg,
+      rgba(237, 64, 9, 0.16) 360deg
+    ) border-box;
+  border: 1.5px solid transparent;
+  box-shadow:
+    0 0 22px -2px rgba(237, 64, 9, 0.5),
+    0 6px 24px -6px rgba(255, 118, 22, 0.45),
+    inset 0 -8px 18px -6px rgba(237, 64, 9, 0.52);
+  animation: emberSpin 3.6s linear infinite;
+}
+
+.nav-active-bloom {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 152, 42, 0.85) 0%,
+    rgba(237, 64, 9, 0.55) 45%,
+    rgba(237, 64, 9, 0) 75%
+  );
+  filter: blur(8px);
+  animation: emberBloom 2.4s ease-in-out infinite;
+}
+
+.nav-fire-label {
+  background: linear-gradient(
+    110deg,
+    #fff7eb 0%,
+    #fff7eb 35%,
+    #ffc266 50%,
+    #ff6b1a 62%,
+    #fff7eb 78%,
+    #fff7eb 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: color 0.3s ease;
+}
+
+.nav-fire-link:hover .nav-fire-label {
+  animation: fireTextSweep 1.2s ease-in-out forwards;
+}
+
+@keyframes miniFlameOuter {
+  0%, 100% {
+    transform: scaleY(1) skewX(0deg);
+  }
+  33% {
+    transform: scaleY(1.16) skewX(-5deg);
+  }
+  66% {
+    transform: scaleY(0.92) skewX(4deg);
+  }
+}
+
+@keyframes miniFlameInner {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleY(1.22) scaleX(0.9);
+    opacity: 1;
+  }
+}
+
+@keyframes miniSparkFloat {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-9px) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes miniFlameSideLeft {
+  0%, 100% {
+    transform: scaleY(1) rotate(0deg);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scaleY(1.2) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes miniFlameSideRight {
+  0%, 100% {
+    transform: scaleY(1) rotate(0deg);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scaleY(1.18) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes miniCoalPulse {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Smooth CSS grid-row accordion transition */
+.faq-answer-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-answer-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.faq-answer-inner {
+  overflow: hidden;
+}
+
+/* Hide horizontal scrollbar on mentor carousel */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth GPU-only scroll reveal */
+.reveal-smooth {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-smooth.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Staggered Agenda day switch entrance */
+@keyframes agendaItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.agenda-item-in {
+  animation: agendaItemIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle breathing halo behind the sponsor logo */
+@keyframes sponsorHalo {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translateY(-50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.04);
+  }
+}
+
+.sponsor-halo-breathe {
+  animation: sponsorHalo 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-answer-grid {
+    transition: none;
+  }
+  .reveal-smooth {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .agenda-item-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .sponsor-halo-breathe {
+    animation: none;
+  }
+}
+
+.mini-flame-outer {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: miniFlameOuter 0.9s ease-in-out infinite;
+}
+
+.mini-flame-inner {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: miniFlameInner 0.65s ease-in-out infinite;
+}
+
+.mini-flame-side-left {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: miniFlameSideLeft 0.78s ease-in-out infinite;
+}
+
+.mini-flame-side-right {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: miniFlameSideRight 0.84s ease-in-out infinite 0.22s;
+}
+
+.mini-coal-pulse {
+  animation: miniCoalPulse 1.1s ease-in-out infinite;
+}
+
+.mini-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: miniSparkFloat 1.25s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-active-capsule,
+  .nav-active-bloom,
+  .nav-fire-link:hover .nav-fire-label,
+  .mini-flame-outer,
+  .mini-flame-inner,
+  .mini-flame-side-left,
+  .mini-flame-side-right,
+  .mini-coal-pulse,
+  .mini-spark {
+    animation: none;
+  }
 }

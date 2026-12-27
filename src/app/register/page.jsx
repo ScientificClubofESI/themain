@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import AnimatedLogo from "@/components/AnimatedLogo";
+import BurnRegisterLink from "@/components/BurnRegisterLink";
 
 const EVENT_NAME = "THE MAIN";
 
@@ -34,7 +36,6 @@ const DEGREES = [
 
 const TSHIRT_SIZES = ["S", "M", "L", "XL", "XXL"];
 
-
 const ALGERIAN_PHONE_REGEX = /^(?:\+213[\s-]?|0)[5-7][0-9]{8}$/;
 
 function isValidAlgerianPhone(value) {
@@ -51,7 +52,7 @@ function ArrowIcon({ dir = "right", className = "" }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`${dir === "left" ? "rotate-180" : ""} ${className}`}
@@ -69,7 +70,7 @@ function ChevronIcon({ className = "" }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -107,7 +108,7 @@ function CheckIcon({ className = "" }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="3"
+      strokeWidth="2.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -122,36 +123,25 @@ function CheckIcon({ className = "" }) {
 function Field({ label, required, hint, error, children }) {
   return (
     <div>
-      <label className="block mb-1.5 text-sm md:text-base font-medium text-[#E69A78]">
-        {label} {required && <span className="text-[#FF6B45]">*</span>}
+      <label className="block mb-1.5 text-sm md:text-base font-semibold text-[#F5ECE2]">
+        {label} {required && <span className="text-[#FF6B3D]">*</span>}
       </label>
-      {hint && <p className="text-gray-500 text-xs mb-3">{hint}</p>}
+      {hint && <p className="text-white/45 text-xs mb-2.5">{hint}</p>}
       {children}
-      {error && <p className="text-red-400 text-xs mt-2">{error}</p>}
+      {error && <p className="text-[#FF6B6B] text-xs mt-2">{error}</p>}
     </div>
   );
 }
 
 const FIELD_BASE =
-  "block w-full bg-[#FBFAFA08] text-white placeholder-[#68615E] border-none outline-none px-7 py-4 text-base transition-colors focus:bg-white/[0.06]";
+  "block w-full bg-[#FBFAFA08] text-[#F5ECE2] placeholder-[#68615E] border border-white/[0.08] outline-none px-6 py-3.5 text-base transition-all focus:bg-[#FBFAFA12] focus:border-[#ED4009]/55";
 
 function TextField({ className = "", ...props }) {
-  return (
-    <input
-      {...props}
-      className={`${FIELD_BASE} rounded-[46px] ${className}`}
-    />
-  );
+  return <input {...props} className={`${FIELD_BASE} rounded-full ${className}`} />;
 }
 
 function TextAreaField({ rows = 4, className = "", ...props }) {
-  return (
-    <textarea
-      rows={rows}
-      {...props}
-      className={`${FIELD_BASE} rounded-[28px] resize-none ${className}`}
-    />
-  );
+  return <textarea rows={rows} {...props} className={`${FIELD_BASE} rounded-[26px] resize-none ${className}`} />;
 }
 
 function Dropdown({ value, onChange, options, placeholder = "Select an option", className = "" }) {
@@ -173,17 +163,19 @@ function Dropdown({ value, onChange, options, placeholder = "Select an option", 
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`${FIELD_BASE} rounded-[46px] w-full flex items-center justify-between pr-6 text-left`}
+        className={`${FIELD_BASE} rounded-full w-full flex items-center justify-between pr-5 text-left cursor-pointer`}
       >
-        <span className={selected ? "text-white" : "text-[#68615E]"}>
+        <span className={selected ? "text-[#F5ECE2]" : "text-[#68615E]"}>
           {selected ? selected.label : placeholder}
         </span>
-        <ChevronIcon className={`text-gray-400 transition-transform shrink-0 ml-3 ${open ? "rotate-180" : ""}`} />
+        <ChevronIcon
+          className={`text-white/60 transition-transform shrink-0 ml-3 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
         <ul
-          className="absolute z-50 mt-2 w-full max-h-64 overflow-y-auto rounded-2xl border border-white/10 bg-[#1c1310]/80 backdrop-blur-xl shadow-xl py-2"
+          className="absolute z-50 mt-2 w-full max-h-64 overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#18100C]/95 backdrop-blur-md py-1.5 shadow-2xl"
           role="listbox"
         >
           {options.map((opt) => (
@@ -195,8 +187,10 @@ function Dropdown({ value, onChange, options, placeholder = "Select an option", 
                 onChange(opt.value);
                 setOpen(false);
               }}
-              className={`px-5 py-2.5 cursor-pointer text-sm md:text-base transition-colors hover:bg-white/10 ${
-                opt.value === value ? "text-[#FF8A4D]" : "text-white/85"
+              className={`px-5 py-2.5 cursor-pointer text-sm md:text-base transition-colors ${
+                opt.value === value
+                  ? "bg-[#ED4009] text-white font-medium"
+                  : "text-[#F5ECE2]/85 hover:bg-white/[0.08]"
               }`}
             >
               {opt.label}
@@ -213,10 +207,10 @@ function ToggleButton({ active, children, ...props }) {
     <button
       type="button"
       {...props}
-      className={`px-6 py-2.5 rounded-full font-medium text-sm md:text-base transition-all ${
+      className={`px-6 py-2.5 rounded-full border text-sm md:text-base font-medium transition-all cursor-pointer ${
         active
-          ? "bg-white text-[#0d0807]"
-          : "bg-[#1c1310]/70 border border-white/10 text-white hover:bg-[#1c1310]"
+          ? "border-[#ED4009] bg-[#ED4009] text-white shadow-[0_0_20px_-4px_rgba(237,64,9,0.7)]"
+          : "border-white/[0.1] bg-[#FBFAFA08] text-[#F5ECE2]/80 hover:border-white/25 hover:bg-white/[0.08]"
       }`}
     >
       {children}
@@ -246,7 +240,7 @@ function Logo() {
         leaving ? "translate-x-[150vw]" : "translate-x-0"
       }`}
     >
-      <Image src="/Logo.svg" height={32} width={142} alt="Logo" priority />
+      <AnimatedLogo height={32} width={142} alt="The Main logo" />
     </a>
   );
 }
@@ -254,18 +248,27 @@ function Logo() {
 function BackgroundDecor() {
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      <div className="absolute top-10 right-8 w-30 h-30 md:w-40 md:h-50 bg-[#FF4D1F] rounded-l rotate-[75deg] " />
-       <div className="absolute top-40 -right-20 w-20 h-72 md:w-40 md:h-60 bg-[#FF4D1F] rounded-l rotate-[3deg]" /> 
-      <div className="absolute bottom-15 -left-40 w-40 h-40 md:w-60 md:h-60 bg-[#FF4D1F] rounded-l rotate-[75deg]" />
-      <div className="absolute bottom-4 -left-40 h-54.5 w-54.5 bg-[#F06032] rounded-full  blur-3xl max-lg:-mr-40 opacity-40 -mr-30 "></div>
-
+      <div
+        className="absolute -top-32 -right-32 w-[480px] h-[480px] rounded-full opacity-25 blur-3xl"
+        style={{
+          background: "radial-gradient(circle, #ED4009 0%, rgba(237,64,9,0.18) 45%, transparent 72%)",
+        }}
+      />
+      <div
+        className="absolute -bottom-36 -left-28 w-[460px] h-[460px] rounded-full opacity-20 blur-3xl"
+        style={{
+          background: "radial-gradient(circle, #FF8A4D 0%, rgba(237,64,9,0.14) 45%, transparent 72%)",
+        }}
+      />
+      <div className="hidden sm:block absolute top-24 -right-12 w-36 h-36 rounded-3xl border border-[#ED4009]/25 bg-[#ED4009]/[0.05] rotate-12" />
+      <div className="hidden sm:block absolute bottom-20 -left-14 w-40 h-40 rounded-3xl border border-[#FFAE38]/20 bg-[#FFAE38]/[0.04] -rotate-12" />
     </div>
   );
 }
 
 function ProgressBar({ percent }) {
   return (
-    <div className="w-full h-3 rounded-full bg-[#1c1310] overflow-hidden">
+    <div className="w-full h-2 rounded-full bg-white/[0.08] overflow-hidden">
       <div
         className="h-full rounded-full bg-gradient-to-r from-[#FF8A4D] to-[#FF4D1F] transition-all duration-500 ease-out"
         style={{ width: `${percent}%` }}
@@ -279,8 +282,9 @@ function NavRow({ showBack, onBack, onNext, nextLabel = "Next", nextDisabled }) 
     <div className="flex items-center justify-between pt-2">
       {showBack ? (
         <button
+          type="button"
           onClick={onBack}
-          className="flex items-center gap-2 text-white hover:text-[#FF8A4D] transition-colors text-lg"
+          className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.09] px-6 py-2.5 text-[#F5ECE2] font-medium text-base transition-colors cursor-pointer"
         >
           <ArrowIcon dir="left" /> Back
         </button>
@@ -288,10 +292,13 @@ function NavRow({ showBack, onBack, onNext, nextLabel = "Next", nextDisabled }) 
         <span />
       )}
       <button
+        type="button"
         onClick={onNext}
         disabled={nextDisabled}
-        className={`flex items-center gap-2 text-lg transition-colors ${
-          nextDisabled ? "text-gray-600 cursor-not-allowed" : "text-white hover:text-[#FF8A4D]"
+        className={`inline-flex items-center gap-2 rounded-full px-7 py-2.5 font-semibold text-base transition-all ${
+          nextDisabled
+            ? "bg-white/[0.08] text-white/30 cursor-not-allowed"
+            : "bg-[#ED4009] hover:bg-[#F06032] text-white shadow-[0_0_24px_-6px_rgba(237,64,9,0.65)] cursor-pointer"
         }`}
       >
         {nextLabel} <ArrowIcon dir="right" />
@@ -306,24 +313,19 @@ function BasicDetailsStep({ data, onChange, phoneError }) {
   return (
     <div className="space-y-5">
       <Field label="Full name" required>
-        <TextField
-          name="fullName"
-          value={data.fullName}
-          onChange={onChange}
-          placeholder="Your full name"
-          className="w-3/4"
-        />
+        <TextField name="fullName" value={data.fullName} onChange={onChange} placeholder="Your full name" />
       </Field>
       <Field label="Email" required>
-        <TextField type="email" name="email" value={data.email} onChange={onChange} placeholder="example@gmail.com" className="w-3/4" />
+        <TextField type="email" name="email" value={data.email} onChange={onChange} placeholder="example@gmail.com" />
       </Field>
-      <Field
-        label="Phone number"
-        required
-        hint="Please enter your phone number"
-        error={phoneError}
-      >
-        <TextField type="tel" name="phoneNumber" value={data.phoneNumber} onChange={onChange} placeholder="0561234567 or +213561234567" className="w-3/4" />
+      <Field label="Phone number" required hint="Please enter your phone number" error={phoneError}>
+        <TextField
+          type="tel"
+          name="phoneNumber"
+          value={data.phoneNumber}
+          onChange={onChange}
+          placeholder="0561234567 or +213561234567"
+        />
       </Field>
     </div>
   );
@@ -333,16 +335,25 @@ function SkillsStep({ data, onChange }) {
   return (
     <div className="space-y-5">
       <Field label="Skills" required hint="List up to 8 skills you consider yourself proficient at.">
-        <TextField name="skills" value={data.skills} onChange={onChange} placeholder="Enter your skills" className="w-3/4" />
+        <TextField name="skills" value={data.skills} onChange={onChange} placeholder="Enter your skills" />
       </Field>
-      <Field
-        label="Number of hackathons attended"
-        required
-      >
-        <TextField type="number" name="hackathonsAttended" value={data.hackathonsAttended} onChange={onChange} placeholder="Enter a number" className="w-3/4" />
+      <Field label="Number of hackathons attended" required>
+        <TextField
+          type="number"
+          name="hackathonsAttended"
+          value={data.hackathonsAttended}
+          onChange={onChange}
+          placeholder="Enter a number"
+        />
       </Field>
       <Field label="Tell us about your experience!" hint="How was your hackathon experience? Did you find it meaningful?">
-        <TextAreaField name="experience" value={data.experience} onChange={onChange} placeholder="Let us know about your journey" rows={3} className="w-3/4" />
+        <TextAreaField
+          name="experience"
+          value={data.experience}
+          onChange={onChange}
+          placeholder="Let us know about your journey"
+          rows={3}
+        />
       </Field>
     </div>
   );
@@ -377,13 +388,13 @@ function EducationStep({ data, onChange, onUpdate }) {
         ) : (
           <div className="space-y-2">
             <TextField name="university" value={data.university} onChange={onChange} placeholder="Enter your university name" />
-            <button
-              type="button"
-              onClick={handleOtherUniversity}
-              className="text-sm underline text-[#E69A78]"
-            >
-              Select from list instead
-            </button>
+          <button
+            type="button"
+            onClick={handleOtherUniversity}
+            className="text-sm font-medium underline text-[#FF8C4A] hover:text-[#FFAE38] cursor-pointer"
+          >
+            Select from list instead
+          </button>
           </div>
         )}
       </Field>
@@ -391,11 +402,7 @@ function EducationStep({ data, onChange, onUpdate }) {
         <TextField name="major" value={data.major} onChange={onChange} placeholder="Enter your major" />
       </Field>
       <Field label="Degree" required>
-        <Dropdown
-          value={data.degree}
-          onChange={(value) => onUpdate({ degree: value })}
-          options={DEGREES}
-        />
+        <Dropdown value={data.degree} onChange={(value) => onUpdate({ degree: value })} options={DEGREES} />
       </Field>
       <Field label="Expected graduation year" required>
         <TextField name="graduationYear" value={data.graduationYear} onChange={onChange} placeholder="Enter your graduation year" />
@@ -412,12 +419,12 @@ function LinksStep({ data, onChange, onFile, error }) {
           <input type="file" id="cv-upload" accept=".pdf" onChange={onFile} className="hidden" />
           <label
             htmlFor="cv-upload"
-            className="inline-flex items-center gap-2 cursor-pointer rounded-full bg-[#1c1310]/70 border border-white/5 px-6 py-3 text-[#FF8A4D] hover:text-[#FF4D1F] transition-colors"
+            className="inline-flex items-center gap-2 cursor-pointer rounded-full border border-white/[0.12] bg-[#FBFAFA08] hover:border-[#ED4009]/55 hover:bg-white/[0.08] px-6 py-3 font-medium text-[#F5ECE2] transition-all"
           >
             <UploadIcon /> {data.cvName || "Add a file"}
           </label>
-          {data.cv && <p className="text-green-400 text-xs mt-2">✓ File uploaded successfully</p>}
-          {error && <p className="text-red-400 text-xs mt-2">{error}</p>}
+          {data.cv && <p className="text-emerald-400 font-medium text-xs mt-2">✓ File uploaded successfully</p>}
+          {error && <p className="text-[#FF6B6B] text-xs mt-2">{error}</p>}
         </div>
       </Field>
       <Field label="Github" required>
@@ -521,26 +528,28 @@ function TeamStep({ data, onChange, onUpdate }) {
 
 function CompleteStep({ hasTeam, teamChoice }) {
   return (
-    <div className="text-center space-y-8 py-10">
+    <div className="text-center space-y-7 py-10 px-6 sm:px-10 rounded-3xl border border-white/[0.08] bg-[#140C09]/80 backdrop-blur-md shadow-2xl">
       <div className="flex justify-center">
-        <div className="w-20 h-20 rounded-full bg-[#F6C7A8] flex items-center justify-center">
-          <CheckIcon className="text-[#3a2418]" />
+        <div className="w-20 h-20 rounded-full bg-[#F6C7A8]/18 border border-[#F6C7A8]/45 flex items-center justify-center shadow-[0_0_32px_-6px_rgba(246,199,168,0.45)]">
+          <CheckIcon className="text-[#F6C7A8]" />
         </div>
       </div>
-      <h1 className="font-virgo uppercase tracking-wide text-3xl md:text-4xl text-[#F6C7A8]">Registration complete</h1>
-      <div className="space-y-3 text-gray-300 max-w-md mx-auto">
+      <h1 className="uppercase tracking-tight text-3xl md:text-4xl font-bold text-[#F5ECE2]">
+        Registration complete
+      </h1>
+      <div className="space-y-3 text-white/65 max-w-md mx-auto">
         <p className="text-lg">Congratulations, you have successfully completed your registration!</p>
         <p>You will receive an email confirming whether your application has been accepted or declined.</p>
       </div>
       <ProgressBar percent={100} />
       <Link
         href="/"
-        className="inline-flex items-center gap-2 rounded-full bg-[#1c1310] border border-white/10 px-8 py-3 text-white hover:bg-[#241712] transition-colors"
+        className="inline-flex items-center gap-2 rounded-full bg-[#ED4009] hover:bg-[#F06032] px-8 py-3 font-semibold text-white transition-colors"
       >
         Back home <ArrowIcon dir="right" className="-rotate-45" />
       </Link>
       {hasTeam && (
-        <p className="text-gray-500 text-sm max-w-md mx-auto">
+        <p className="text-white/50 text-sm max-w-md mx-auto">
           {teamChoice === "create"
             ? "A code has been sent to your email address that will allow your teammates to join your team."
             : "You have successfully joined the team!"}
@@ -657,7 +666,6 @@ export default function RegisterPage() {
       return;
     }
 
-    // Last step -> submit
     setIsSubmitting(true);
     setError("");
     try {
@@ -699,16 +707,30 @@ export default function RegisterPage() {
       <BackgroundDecor />
 
       <div className="relative z-10 flex-1 overflow-y-auto">
-        <div className="max-w-2xl mx-auto px-6 md:px-8 py-8 md:py-12">
-          <header className="flex items-center justify-center mb-10 md:mb-14">
+        <div className="max-w-2xl mx-auto px-5 md:px-8 py-8 md:py-12">
+          <header className="relative flex items-center justify-center mb-10 md:mb-12">
+            <BurnRegisterLink
+              href="/"
+              className="group absolute left-0 inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] backdrop-blur-md hover:border-[#ED4009]/55 hover:bg-[#ED4009]/12 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium text-[#F5ECE2] transition-all"
+            >
+              <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              <span className="hidden sm:inline">Back</span>
+            </BurnRegisterLink>
             <Logo />
           </header>
 
           {submitted ? (
             <CompleteStep hasTeam={formData.hasTeam} teamChoice={formData.teamChoice} />
           ) : (
-            <div className="space-y-7">
-              <h1 className="font-virgo text-4xl md:text-5xl text-white tracking-tight">{current.title}</h1>
+            <div className="space-y-7 rounded-3xl border border-white/[0.08] bg-[#140C09]/65 backdrop-blur-md p-6 sm:p-9 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-3xl md:text-4xl font-bold text-[#F5ECE2] tracking-tight">
+                  {current.title}
+                </h1>
+                <span className="font-mono text-xs tracking-widest text-[#FFAE38] tabular-nums">
+                  {String(step).padStart(2, "0")} / {String(STEPS.length).padStart(2, "0")}
+                </span>
+              </div>
 
               {step === 1 && <BasicDetailsStep data={formData} onChange={handleChange} phoneError={phoneError} />}
               {step === 2 && <SkillsStep data={formData} onChange={handleChange} />}
@@ -719,7 +741,9 @@ export default function RegisterPage() {
               {step === 7 && <TeamStep data={formData} onChange={handleChange} onUpdate={update} />}
 
               {error && (
-                <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">{error}</div>
+                <div className="p-4 rounded-2xl bg-[#ED4009]/12 border border-[#ED4009]/40 text-[#FFB4A0] text-sm">
+                  {error}
+                </div>
               )}
 
               <ProgressBar percent={current.progress} />
