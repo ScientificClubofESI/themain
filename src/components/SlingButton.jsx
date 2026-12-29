@@ -8,9 +8,8 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion
-} from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowUp02Icon } from '@hugeicons/core-free-icons';
+} from 'framer-motion';
+import { ArrowUp } from 'lucide-react';
 
 const GAP = 4;
 const SLOP = { fine: 4, coarse: 8 };
@@ -423,7 +422,7 @@ export default function SlingButton({
           <span
             className="flex h-full w-full items-center justify-center rounded-full [background:var(--sl-pad)] [box-shadow:inset_0_1px_0_light-dark(#ffffff24,transparent),inset_0_-1px_0_light-dark(#0000001c,transparent),0_1px_3px_#0003,0_5px_12px_-4px_#0004] [color:var(--sl-icon)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-data-[held]/pad:scale-[0.97] group-data-[armed]/pad:scale-[1.04] [@media(hover:hover)_and_(pointer:fine)]:group-hover/pad:group-not-data-[held]/pad:group-not-aria-disabled/pad:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none!">
             <span ref={iconRef} className="inline-flex will-change-transform">
-              {children ?? <HugeiconsIcon icon={ArrowUp02Icon} size={Math.round(size * 0.4)} strokeWidth={2.2} />}
+              {children ?? <ArrowUp size={Math.round(size * 0.4)} strokeWidth={2.2} />}
             </span>
           </span>
         </button>
