@@ -1,3 +1,4 @@
+import CurtainReveal from "@/components/loading";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -9,15 +10,17 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="relative bg-[#0A0401] text-[#FBFAFA] overflow-x-clip">
-      <Navbar />
-      <Hero />
-      <About />
-      <Mentors />
-      <Agenda />
-      <Sponsors />
-      <Faq />
-      <Footer />
-    </main>
+    <CurtainReveal>
+      <main className="relative bg-[#0A0401] text-[#FBFAFA] overflow-x-clip">
+        <Navbar />
+        <Hero />
+        <About />
+        <Mentors />
+        <Agenda />
+        <Sponsors />
+        <Faq />
+        <Footer />
+      </main>
+    </CurtainReveal>
   );
 }

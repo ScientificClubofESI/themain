@@ -1,7 +1,6 @@
 import "./globals.css";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
-import CurtainReveal from "@/components/loading";
 import { AmbientNoise, MotionProvider } from "@/components/MotionPrimitives";
 
 const inter = Inter({
@@ -58,7 +57,7 @@ export default function RootLayout({ children }) {
       <body className="bg-[#0A0401] text-[#FBFAFA] antialiased">
         <MotionProvider>
           <AmbientNoise />
-          <CurtainReveal>{children}</CurtainReveal>
+          {children}
         </MotionProvider>
       </body>
     </html>
