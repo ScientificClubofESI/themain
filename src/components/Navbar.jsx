@@ -180,7 +180,11 @@ export default function Navbar() {
             {/* Fiery ambient glow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -left-24 bottom-24 h-72 w-72 rounded-full bg-gradient-to-tr from-[#C82F00] via-[#ED4009] to-[#FFA62B] blur-[110px] opacity-35"
+              className="pointer-events-none absolute -left-40 bottom-8 h-[480px] w-[480px] rounded-full opacity-40"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(237,64,9,0.72) 0%, rgba(255,166,43,0.18) 38%, rgba(237,64,9,0) 68%)",
+              }}
             />
 
             <nav className="relative z-10 flex flex-col gap-2">

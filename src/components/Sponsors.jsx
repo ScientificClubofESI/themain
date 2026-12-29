@@ -23,15 +23,23 @@ export default function Sponsors() {
       {/* Side ambient breathing glows */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: [0.16, 0.3, 0.16], scale: [0.95, 1.06, 0.95] }}
+        animate={{ opacity: [0.22, 0.38, 0.22], scale: [0.95, 1.06, 0.95] }}
         transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#F06032] blur-[130px]"
+        className="pointer-events-none absolute -left-48 top-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(240,96,50,0.68) 0%, rgba(240,96,50,0) 68%)",
+        }}
       />
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: [0.22, 0.38, 0.22], scale: [1.05, 0.95, 1.05] }}
+        animate={{ opacity: [0.26, 0.44, 0.26], scale: [1.05, 0.95, 1.05] }}
         transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#ED4009] blur-[130px]"
+        className="pointer-events-none absolute -right-48 top-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(237,64,9,0.68) 0%, rgba(237,64,9,0) 68%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 text-center">
@@ -55,7 +63,11 @@ export default function Sponsors() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute w-[320px] h-[160px] sm:w-[540px] sm:h-[220px] rounded-full bg-[#ED4009] blur-[95px] opacity-20"
+            className="pointer-events-none absolute w-[480px] h-[280px] sm:w-[760px] sm:h-[380px] rounded-full opacity-25"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(237,64,9,0.72) 0%, rgba(237,64,9,0) 68%)",
+            }}
           />
 
           <div className="relative flex flex-wrap items-center justify-center gap-12">

@@ -252,9 +252,13 @@ export default function Mentors() {
       {/* Ambient molten floor glow under the curved gallery */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: [0.16, 0.28, 0.16], scale: [0.96, 1.05, 0.96] }}
+        animate={{ opacity: [0.22, 0.38, 0.22], scale: [0.96, 1.05, 0.96] }}
         transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute left-1/2 bottom-[14%] -translate-x-1/2 w-[78vw] max-w-[980px] h-[240px] rounded-full bg-gradient-to-t from-[#ED4009] via-[#FF6B1A]/60 to-transparent blur-[120px]"
+        className="pointer-events-none absolute left-1/2 bottom-[6%] -translate-x-1/2 w-[92vw] max-w-[1200px] h-[440px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(237,64,9,0.58) 0%, rgba(255,107,26,0.22) 40%, rgba(237,64,9,0) 68%)",
+        }}
       />
 
       {/* Section Header + Controls */}

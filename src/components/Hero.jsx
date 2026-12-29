@@ -11,7 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { ArrowUpRight, Calendar, MapPin, ChevronDown } from "lucide-react";
+import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import SlingButton from "@/components/SlingButton";
 import { EVENT } from "@/data/eventData";
 import {
@@ -178,11 +178,15 @@ export default function Hero() {
         }}
       />
 
-      {/* Ambient breathing orange aura behind 3D logo */}
+      {/* Ambient breathing orange aura behind 3D logo (radial gradient — zero GPU blur pass) */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[820px] h-[55vw] max-h-[560px] rounded-full bg-[#ED4009] blur-[140px] z-[1]"
-        animate={{ opacity: [0.14, 0.24, 0.14], scale: [0.96, 1.04, 0.96] }}
+        className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[1160px] h-[70vw] max-h-[820px] rounded-full z-[1]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(237,64,9,0.72) 0%, rgba(237,64,9,0.28) 38%, rgba(237,64,9,0) 68%)",
+        }}
+        animate={{ opacity: [0.22, 0.36, 0.22], scale: [0.96, 1.04, 0.96] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
       />
 
@@ -215,7 +219,7 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.9, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1.05, delay: 0.15, ease: EASE_OUT_EXPO }}
-          className="w-full max-w-md md:max-w-[88vw] lg:max-w-[1280px] flex justify-center md:justify-end md:translate-x-[3%] md:-translate-y-[6%]"
+          className="w-full max-w-md md:max-w-[88vw] lg:max-w-[1280px] flex justify-center md:justify-end md:translate-x-[3%] md:translate-y-0"
         >
           <motion.div
             animate={{ y: [0, -14, 0] }}
@@ -228,30 +232,12 @@ export default function Hero() {
               width={2000}
               height={1331}
               priority
-              sizes="(max-width: 768px) 92vw, 90vw"
+              sizes="(max-width: 768px) 92vw, (max-width: 1440px) 84vw, 1280px"
               className="w-full h-auto object-contain drop-shadow-[0_32px_90px_rgba(237,64,9,0.22)] select-none"
             />
           </motion.div>
         </motion.div>
       </motion.div>
-
-      {/* Top micro badge */}
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-16 hidden md:flex items-center justify-between pt-4">
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease: EASE_OUT_EXPO }}
-          className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.04] border border-white/[0.1] px-4 py-1.5 backdrop-blur-md"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6B35] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ED4009]" />
-          </span>
-          <span className="font-mono text-xs tracking-[0.16em] text-white/80 uppercase">
-            CSE · ESI Algiers Hackathon
-          </span>
-        </motion.div>
-      </div>
 
       {/* Foreground Copy & CTA */}
       <motion.div
@@ -261,21 +247,6 @@ export default function Hero() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 md:gap-10">
           {/* Left column: headline + description + CTA */}
           <div className="max-w-xl flex flex-col items-center md:items-start text-center md:text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.2, ease: EASE_OUT_EXPO }}
-              className="md:hidden mb-4 inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/[0.1] px-3.5 py-1.5 backdrop-blur-md"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6B35] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ED4009]" />
-              </span>
-              <span className="font-mono text-[11px] tracking-[0.14em] text-white/80 uppercase">
-                CSE · ESI Algiers
-              </span>
-            </motion.div>
-
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -338,26 +309,6 @@ export default function Hero() {
               </a>
             </motion.div>
           </div>
-
-          {/* Right column: Scroll cue */}
-          <motion.a
-            href="#About"
-            aria-label="Scroll to About section"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.85, duration: 0.6 }}
-            className="hidden md:flex flex-col items-center gap-2 text-white/45 hover:text-[#FF8A4D] transition-colors pb-1"
-          >
-            <span className="font-mono text-[10px] tracking-[0.26em] uppercase [writing-mode:vertical-rl]">
-              Scroll
-            </span>
-            <motion.span
-              animate={{ y: [0, 6, 0] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <ChevronDown className="w-4 h-4" />
-            </motion.span>
-          </motion.a>
         </div>
       </motion.div>
     </section>

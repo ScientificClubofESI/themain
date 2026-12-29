@@ -50,7 +50,11 @@ export default function Agenda() {
       {/* Subtle orange glow behind panel */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full bg-[#ED4009] blur-[170px] opacity-[0.14]"
+        className="pointer-events-none absolute -right-48 top-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full opacity-[0.2]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(237,64,9,0.72) 0%, rgba(237,64,9,0.2) 42%, rgba(237,64,9,0) 68%)",
+        }}
       />
 
       <div className="relative z-10 w-full max-w-[1400px] mx-auto">

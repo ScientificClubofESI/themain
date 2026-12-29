@@ -75,7 +75,11 @@ export default function Footer() {
       {/* Subtle bottom ember glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 -bottom-40 -translate-x-1/2 w-[70vw] max-w-[900px] h-72 rounded-full bg-[#ED4009] blur-[150px] opacity-[0.16]"
+        className="pointer-events-none absolute left-1/2 -bottom-56 -translate-x-1/2 w-[90vw] max-w-[1200px] h-[480px] rounded-full opacity-[0.22]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(237,64,9,0.72) 0%, rgba(237,64,9,0) 68%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1400px] mx-auto">

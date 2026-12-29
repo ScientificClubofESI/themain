@@ -150,13 +150,21 @@ export default function About() {
         {/* Parallax decorative orange glows */}
         <motion.div
           aria-hidden="true"
-          style={{ y: glowY }}
-          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#F06032] blur-[110px] opacity-35 z-[2]"
+          style={{
+            y: glowY,
+            background:
+              "radial-gradient(circle, rgba(240,96,50,0.68) 0%, rgba(240,96,50,0) 68%)",
+          }}
+          className="pointer-events-none absolute -top-40 -left-40 h-[480px] w-[480px] rounded-full opacity-40 z-[2]"
         />
         <motion.div
           aria-hidden="true"
-          style={{ y: glowBottomY }}
-          className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#ED4009] blur-[120px] opacity-35 z-[2]"
+          style={{
+            y: glowBottomY,
+            background:
+              "radial-gradient(circle, rgba(237,64,9,0.68) 0%, rgba(237,64,9,0) 68%)",
+          }}
+          className="pointer-events-none absolute -bottom-40 -right-40 h-[500px] w-[500px] rounded-full opacity-40 z-[2]"
         />
 
         {/* Top header bar */}
