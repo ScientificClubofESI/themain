@@ -262,7 +262,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.44, ease: EASE_OUT_EXPO }}
-              className="mb-7"
+              className="mb-11"
             >
               <CountdownStrip />
             </motion.div>
@@ -274,31 +274,40 @@ export default function Hero() {
               className="flex flex-wrap items-center justify-center md:justify-start gap-4"
             >
               {/* Register Now pill + interactive fiery SlingButton launcher */}
-              <div className="inline-flex items-center gap-3 rounded-full bg-white/[0.04] border border-[#ED4009]/40 pl-7 pr-2 py-2 backdrop-blur-md shadow-[0_0_36px_rgba(237,64,9,0.28)]">
-                <Link
-                  href="/register"
-                  className="font-display font-semibold text-lg md:text-xl text-white hover:text-[#FF9B66] transition-colors whitespace-nowrap"
-                >
-                  Register Now
-                </Link>
-                <SlingButton
-                  onSend={handleSlingRegister}
-                  padColor="#ED4009"
-                  iconColor="#FFFFFF"
-                  accentColor="#FFD166"
-                  wellColor="#1B0A04"
-                  bandColor="#7C2D12"
-                  size={52}
-                  strokeWidth={3}
-                  armAt={42}
-                  maxPull={130}
-                  particles={20}
-                  spread={82}
-                  flight={130}
-                  ariaLabel="Pull and launch to register"
-                >
-                  <ArrowUpRight className="w-5 h-5" />
-                </SlingButton>
+              <div className="relative flex flex-col items-center md:items-start mb-5 md:mb-0">
+                <div className="inline-flex items-center gap-3 rounded-full bg-white/[0.04] border border-[#ED4009]/40 pl-7 pr-2 py-2 backdrop-blur-md shadow-[0_0_36px_rgba(237,64,9,0.28)]">
+                  <Link
+                    href="/register"
+                    className="font-display font-semibold text-lg md:text-xl text-white hover:text-[#FF9B66] transition-colors whitespace-nowrap"
+                  >
+                    Register Now
+                  </Link>
+                  <div className="relative flex">
+                    <SlingButton
+                      onSend={handleSlingRegister}
+                      padColor="#ED4009"
+                      iconColor="#FFFFFF"
+                      accentColor="#FFD166"
+                      wellColor="#1B0A04"
+                      bandColor="#7C2D12"
+                      size={52}
+                      strokeWidth={3}
+                      armAt={42}
+                      maxPull={130}
+                      particles={20}
+                      spread={82}
+                      flight={130}
+                      hintDir={[-0.7, 0.7]}
+                      hintLabel="Pull back & release"
+                      ariaLabel="Pull and launch to register"
+                    >
+                      <ArrowUpRight className="w-5 h-5" />
+                    </SlingButton>
+                    <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 pt-4 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.22em] text-[#FF9B66]/75">
+                      Pull
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <a

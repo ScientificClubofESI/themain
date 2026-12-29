@@ -44,6 +44,9 @@ export default function SlingButton({
   tapSends = true,
   disabled = false,
   ariaLabel = 'Send',
+  hint = true,
+  hintDir = [0, 1],
+  hintLabel = 'Pull & release',
   className = ''
 }) {
   const reduce = useReducedMotion();
@@ -58,6 +61,9 @@ export default function SlingButton({
   const [held, setHeld] = useState(false);
   const [armed, setArmed] = useState(false);
   const [sent, setSent] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [interacted, setInteracted] = useState(false);
+  const [inView, setInView] = useState(false);
   const rootRef = useRef(null);
   const padRef = useRef(null);
   const fxRef = useRef(null);
@@ -226,6 +232,7 @@ export default function SlingButton({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
+    setInteracted(true);
     setHeld(true);
   };
   const onPointerMove = e => {
@@ -334,6 +341,65 @@ export default function SlingButton({
     setHeld(false);
     setArmed(false);
   };
+  // Observe viewport visibility so idle slingshot cue only runs on-screen.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      entries => setInView(entries.some(e => e.isIntersecting)),
+      { threshold: 0.25 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Gentle periodic elastic mini-tug so users immediately discover it can be pulled back!
+  const hintActive = hint && inView && !disabled && !reduce && !held && !hovered && !interacted;
+  const hintX = hintDir[0];
+  const hintY = hintDir[1];
+  useEffect(() => {
+    if (!hintActive) return undefined;
+    const mag = Math.hypot(hintX, hintY) || 1;
+    const ux = hintX / mag;
+    const uy = hintY / mag;
+    const pull = Math.min(13, ARM * 0.3);
+    let cancelled = false;
+    let timer;
+
+    const runTug = () => {
+      if (cancelled || document.hidden || grip.current) {
+        timer = setTimeout(runTug, 1600);
+        return;
+      }
+      dir.current = { ux, uy };
+      animX.current?.stop();
+      animY.current?.stop();
+      animX.current = animate(px, [0, ux * pull, ux * pull, 0], {
+        duration: 1.05,
+        times: [0, 0.38, 0.56, 1],
+        ease: ['easeOut', 'linear', [0.22, 1.45, 0.36, 1]]
+      });
+      animY.current = animate(py, [0, uy * pull, uy * pull, 0], {
+        duration: 1.05,
+        times: [0, 0.38, 0.56, 1],
+        ease: ['easeOut', 'linear', [0.22, 1.45, 0.36, 1]]
+      });
+      timer = setTimeout(runTug, 3600);
+    };
+
+    timer = setTimeout(runTug, 1100);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (!grip.current) {
+        animX.current?.stop();
+        animY.current?.stop();
+        px.jump(0);
+        py.jump(0);
+      }
+    };
+  }, [hintActive, hintX, hintY, ARM, px, py]);
+
   useEffect(() => () => {
     animX.current?.stop();
     animY.current?.stop();
@@ -343,6 +409,8 @@ export default function SlingButton({
   return (
     <span
       ref={rootRef}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
       className={`group/root relative inline-block [width:var(--sl-size)] [height:var(--sl-size)] ${className}`}
       data-armed={armed ? '' : undefined}
       data-sent={sent ? '' : undefined}
@@ -398,6 +466,26 @@ export default function SlingButton({
           className="pointer-events-none absolute top-1/2 left-1/2 rounded-full opacity-0 [width:var(--sl-dot)] [height:var(--sl-dot)] [margin:calc(var(--sl-dot)/-2)_0_0_calc(var(--sl-dot)/-2)] [background:var(--sl-accent)]"
           aria-hidden="true" />
       ))}
+      {/* Subtle breathing ring inviting first interaction */}
+      {hintActive && (
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1 rounded-full border border-[var(--sl-accent)]"
+          initial={{ scale: 0.94, opacity: 0.55 }}
+          animate={{ scale: 1.48, opacity: 0 }}
+          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.8, ease: 'easeOut' }}
+        />
+      )}
+      {/* Sleek floating hint badge on hover/focus (hides once grabbed) */}
+      {hint && hintLabel && !disabled && !held && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute left-1/2 bottom-full mb-3.5 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#FFD166]/35 bg-[#140B07]/96 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#FFD166] shadow-[0_10px_28px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 z-40 ${
+            hovered ? 'opacity-100 -translate-y-0.5' : 'opacity-0 translate-y-1 group-focus-within/root:opacity-100 group-focus-within/root:-translate-y-0.5'
+          }`}>
+          {hintLabel}
+        </span>
+      )}
       <motion.span className="absolute inset-0" style={{ transform: padT }}>
         <button
           ref={padRef}

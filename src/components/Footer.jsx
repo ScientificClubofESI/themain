@@ -22,49 +22,56 @@ function ScrollToTopRing() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <div className="relative flex items-center justify-center w-20 h-20 shrink-0">
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full -rotate-90"
-        viewBox="0 0 80 80"
-      >
-        <circle
-          cx="40"
-          cy="40"
-          r="38"
-          fill="none"
-          stroke="rgba(255,255,255,0.1)"
-          strokeWidth="2"
-        />
-        <motion.circle
-          cx="40"
-          cy="40"
-          r="38"
-          fill="none"
-          stroke="#ED4009"
-          strokeWidth="2"
-          strokeLinecap="round"
-          style={{ pathLength }}
-        />
-      </svg>
-      <SlingButton
-        onSend={scrollToTop}
-        padColor="#ED4009"
-        iconColor="#FFFFFF"
-        accentColor="#FFD166"
-        wellColor="#1B0A04"
-        bandColor="#7C2D12"
-        size={58}
-        strokeWidth={3}
-        armAt={46}
-        maxPull={140}
-        particles={18}
-        spread={76}
-        flight={140}
-        ariaLabel="Pull and release to scroll back to top"
-      >
-        <ArrowUp className="w-5 h-5" />
-      </SlingButton>
+    <div className="flex flex-col items-center gap-2 shrink-0">
+      <div className="relative flex items-center justify-center w-20 h-20">
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full -rotate-90"
+          viewBox="0 0 80 80"
+        >
+          <circle
+            cx="40"
+            cy="40"
+            r="38"
+            fill="none"
+            stroke="rgba(255,255,255,0.1)"
+            strokeWidth="2"
+          />
+          <motion.circle
+            cx="40"
+            cy="40"
+            r="38"
+            fill="none"
+            stroke="#ED4009"
+            strokeWidth="2"
+            strokeLinecap="round"
+            style={{ pathLength }}
+          />
+        </svg>
+        <SlingButton
+          onSend={scrollToTop}
+          padColor="#ED4009"
+          iconColor="#FFFFFF"
+          accentColor="#FFD166"
+          wellColor="#1B0A04"
+          bandColor="#7C2D12"
+          size={58}
+          strokeWidth={3}
+          armAt={46}
+          maxPull={140}
+          particles={18}
+          spread={76}
+          flight={140}
+          hintDir={[0, 1]}
+          hintLabel="Pull down to top"
+          ariaLabel="Pull and release to scroll back to top"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </SlingButton>
+      </div>
+      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#FF9B66]/75">
+        Pull
+      </span>
     </div>
   );
 }
