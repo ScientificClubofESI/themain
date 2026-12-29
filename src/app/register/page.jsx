@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,6 +14,12 @@ import {
   Check,
 } from "lucide-react";
 import { EASE_OUT_EXPO } from "@/components/MotionPrimitives";
+import CampfirePit from "@/components/CampfirePit";
+
+const BurnPaperOverlay = dynamic(
+  () => import("@/components/BurnPaperOverlay"),
+  { ssr: false },
+);
 
 const EVENT_NAME = "THE MAIN";
 
@@ -226,12 +233,20 @@ function BackgroundDecor() {
       <motion.div
         animate={{ scale: [1, 1.12, 1], opacity: [0.3, 0.45, 0.3] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-16 -left-24 h-72 w-72 bg-[#F06032] rounded-full blur-[110px]"
+        className="absolute -bottom-32 -left-40 h-[480px] w-[480px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(240,96,50,0.65) 0%, rgba(240,96,50,0) 68%)",
+        }}
       />
       <motion.div
         animate={{ scale: [1.05, 0.94, 1.05], opacity: [0.16, 0.28, 0.16] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-1/4 -right-24 h-72 w-72 bg-[#FF4D1F] rounded-full blur-[130px]"
+        className="absolute top-[10%] -right-40 h-[520px] w-[520px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,77,31,0.6) 0%, rgba(255,77,31,0) 68%)",
+        }}
       />
     </div>
   );
@@ -744,9 +759,14 @@ function CompleteStep({ hasTeam, teamChoice }) {
 export default function RegisterPage() {
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [stage, setStage] = useState("form"); // "form" | "crumple" | "submitted"
+  const [paperState, setPaperState] = useState("flat"); // "flat" | "holding" | "crumpled" | "burning"
+  const [burnVector, setBurnVector] = useState(null);
+  const [overFire, setOverFire] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
   const [error, setError] = useState("");
+  const campfireRef = useRef(null);
+  const lastPaperPosRef = useRef(null);
   const [fileError, setFileError] = useState("");
   const [phoneError, setPhoneError] = useState("");
 
@@ -851,8 +871,37 @@ export default function RegisterPage() {
     setStep((s) => Math.max(1, s - 1));
   };
 
-  const handleNext = async () => {
+  const submitRegistration = async () => {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/registrations`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          hackathonsAttended: Number(formData.hackathonsAttended),
+          graduationYear: Number(formData.graduationYear),
+          experience: formData.experience || null,
+          teamChoice: formData.hasTeam ? formData.teamChoice : null,
+          teamName: formData.teamChoice === "create" ? formData.teamName : null,
+          teamCode: formData.teamChoice === "join" ? formData.teamCode : null,
+          additionalInfo: formData.additionalInfo || null,
+        }),
+      },
+    );
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const message = Array.isArray(err.detail)
+        ? err.detail.map((d) => d.msg).join(" ")
+        : err.detail || "Registration failed. Please try again.";
+      throw new Error(message);
+    }
+  };
+
+  const handleNext = () => {
     if (!isStepValid()) return;
+    setError("");
 
     if (step < STEPS.length) {
       setDirection(1);
@@ -860,42 +909,72 @@ export default function RegisterPage() {
       return;
     }
 
-    setIsSubmitting(true);
+    // Reveal the full-size 3D paper sheet over the form while the campfire waits across the page!
+    setPaperState("flat");
+    setBurnVector(null);
+    setOverFire(false);
+    lastPaperPosRef.current = null;
+    setStage("crumple");
+  };
+
+  const handleBurnSubmit = async (dropPoint = null) => {
+    if (paperState === "burning") return;
     setError("");
+    setOverFire(false);
+
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+    const originX = dropPoint?.x ?? lastPaperPosRef.current?.x ?? vw / 2;
+    const originY = dropPoint?.y ?? lastPaperPosRef.current?.y ?? vh / 2;
+    const fireRect = campfireRef.current?.getBoundingClientRect();
+    if (fireRect) {
+      setBurnVector({
+        originX,
+        originY,
+        dx: fireRect.left + fireRect.width / 2 - originX,
+        dy: fireRect.top + fireRect.height * 0.62 - originY,
+      });
+    } else {
+      setBurnVector({ originX, originY, dx: 0, dy: 0 });
+    }
+
+    setPaperState("burning");
+
+    const minBurnDelay = new Promise((r) => setTimeout(r, 1500));
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/registrations`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...formData,
-            hackathonsAttended: Number(formData.hackathonsAttended),
-            graduationYear: Number(formData.graduationYear),
-            experience: formData.experience || null,
-            teamChoice: formData.hasTeam ? formData.teamChoice : null,
-            teamName: formData.teamChoice === "create" ? formData.teamName : null,
-            teamCode: formData.teamChoice === "join" ? formData.teamCode : null,
-            additionalInfo: formData.additionalInfo || null,
-          }),
-        },
-      );
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        const message = Array.isArray(err.detail)
-          ? err.detail.map((d) => d.msg).join(" ")
-          : err.detail || "Registration failed. Please try again.";
-        throw new Error(message);
-      }
-
-      setSubmitted(true);
+      const [apiResult] = await Promise.allSettled([
+        submitRegistration(),
+        minBurnDelay,
+      ]);
+      if (apiResult.status === "rejected") throw apiResult.reason;
+      setStage("submitted");
+      setPaperState("flat");
+      setBurnVector(null);
+      lastPaperPosRef.current = null;
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+      setError(err?.message || "Something went wrong. Please try again.");
+      setPaperState("flat");
+      setBurnVector(null);
+      lastPaperPosRef.current = null;
+      setResetKey((k) => k + 1);
     }
   };
+
+  // Quietly preload Three.js PaperCrumple bundle once the user reaches Step 6
+  useEffect(() => {
+    if (step >= 6) {
+      import("@/components/BurnPaperOverlay").catch(() => {});
+    }
+  }, [step]);
+
+  const campfireMode =
+    paperState === "burning"
+      ? "inferno"
+      : overFire
+        ? "near"
+        : stage === "crumple" && paperState === "crumpled"
+          ? "ready"
+          : "idle";
 
   const current = STEPS[step - 1];
 
@@ -903,8 +982,56 @@ export default function RegisterPage() {
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0A0401] text-white flex flex-col">
       <BackgroundDecor />
 
+      {/* Always-on mysterious Campfire sitting off to the side of the page!
+          No explanation during steps 1–7 — then becomes the burn drop-zone at the end. */}
+      <div
+        className={`fixed bottom-1 left-1/2 -translate-x-1/2 origin-bottom scale-75 sm:scale-90 lg:scale-100 lg:left-auto lg:translate-x-0 lg:right-8 xl:right-14 lg:bottom-8 ${
+          paperState === "burning" ? "z-50" : "z-40"
+        }`}
+      >
+        <CampfirePit
+          containerRef={campfireRef}
+          mode={campfireMode}
+          onClickFire={() => {
+            if (stage === "crumple" && paperState === "crumpled") {
+              handleBurnSubmit();
+            }
+          }}
+        />
+      </div>
+
+      {/* Full-viewport 3D PaperCrumple overlay covering the entire form with just one Back button */}
+      <AnimatePresence>
+        {stage === "crumple" && (
+          <BurnPaperOverlay
+            formData={formData}
+            campfireRef={campfireRef}
+            paperState={paperState}
+            burnVector={burnVector}
+            error={error}
+            resetKey={resetKey}
+            onStateChange={(next) => {
+              if (paperState !== "burning") setPaperState(next);
+            }}
+            onHoverFireChange={setOverFire}
+            onPaperMove={(pos) => {
+              lastPaperPosRef.current = pos;
+            }}
+            onDropInFire={handleBurnSubmit}
+            onBack={() => {
+              setError("");
+              setOverFire(false);
+              setPaperState("flat");
+              setBurnVector(null);
+              lastPaperPosRef.current = null;
+              setStage("form");
+            }}
+          />
+        )}
+      </AnimatePresence>
+
       <div className="relative z-10 flex-1 flex flex-col justify-center">
-        <div className="w-full max-w-2xl mx-auto px-5 sm:px-8 py-8 md:py-12">
+        <div className="w-full max-w-2xl mx-auto px-5 sm:px-8 pt-8 pb-56 lg:py-12">
           <header className="flex items-center justify-between mb-8 md:mb-10">
             <Link
               href="/"
@@ -927,17 +1054,19 @@ export default function RegisterPage() {
             </Link>
 
             <span className="font-mono text-xs text-white/45 tabular-nums w-[76px] text-right">
-              {submitted
+              {stage === "submitted"
                 ? "DONE"
-                : `${String(step).padStart(2, "0")} / ${String(
-                    STEPS.length,
-                  ).padStart(2, "0")}`}
+                : stage === "crumple"
+                  ? "IGNITE"
+                  : `${String(step).padStart(2, "0")} / ${String(
+                      STEPS.length,
+                    ).padStart(2, "0")}`}
             </span>
           </header>
 
           {/* Glass form card */}
           <div className="rounded-[28px] md:rounded-[32px] bg-[#120A07]/82 border border-white/[0.09] backdrop-blur-2xl p-6 sm:p-9 shadow-[0_32px_100px_rgba(0,0,0,0.65)]">
-            {submitted ? (
+            {stage === "submitted" ? (
               <CompleteStep
                 hasTeam={formData.hasTeam}
                 teamChoice={formData.teamChoice}
@@ -1058,13 +1187,9 @@ export default function RegisterPage() {
                   onBack={handleBack}
                   onNext={handleNext}
                   nextLabel={
-                    step === STEPS.length
-                      ? isSubmitting
-                        ? "Registering..."
-                        : "Register"
-                      : "Next"
+                    step === STEPS.length ? "Register" : "Next"
                   }
-                  nextDisabled={!isStepValid() || isSubmitting}
+                  nextDisabled={!isStepValid()}
                 />
               </div>
             )}
