@@ -55,8 +55,16 @@ export default function CurtainReveal({ children }) {
     return undefined;
   }, [isHome]);
 
-  // Lock page scroll until curtain detonates completely.
+  // Lock page scroll & signal hidden background shaders (e.g. GooeyNav) until curtain opens.
   useEffect(() => {
+    const active = phase !== "done" && phase !== "blasting";
+    if (active) {
+      document.documentElement.dataset.introActive = "true";
+    } else {
+      delete document.documentElement.dataset.introActive;
+    }
+    window.dispatchEvent(new Event("main:intro-state"));
+
     if (phase === "done") return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -64,6 +72,14 @@ export default function CurtainReveal({ children }) {
       document.body.style.overflow = prev;
     };
   }, [phase]);
+
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.introActive;
+      window.dispatchEvent(new Event("main:intro-state"));
+    },
+    [],
+  );
 
   const skip = useCallback(() => {
     clearTimeout(implodeTimerRef.current);

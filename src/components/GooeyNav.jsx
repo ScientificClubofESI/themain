@@ -344,6 +344,7 @@ const GooeyNav = ({
     const tailData = new Float32Array(MAX_DROPS * 2);
     const tintData = new Float32Array(MAX_DROPS * 3);
     let raf = 0;
+    let idleTimer = 0;
     let last = 0;
     let disposed = false;
 
@@ -680,8 +681,17 @@ const GooeyNav = ({
       const hovering =
         Math.abs(hoverGoal - hover.alpha) > 0.003 ||
         (hoverRect && Math.abs(hoverRect.x + hoverRect.w / 2 - hover.x) + Math.abs(hoverRect.w - hover.w) > 0.1);
-      if (!resting || hovering || (s.isFlame && !reduced)) raf = requestAnimationFrame(frame);
-      else {
+      const introCovered = document.documentElement.dataset.introActive === 'true';
+      if (!resting || hovering) {
+        raf = requestAnimationFrame(frame);
+      } else if (s.isFlame && !reduced && !introCovered && !document.hidden) {
+        // Calm ~24fps shimmer when completely idle & visible (full 60fps on hover/click)
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          idleTimer = 0;
+          if (!disposed) raf = requestAnimationFrame(frame);
+        }, 42);
+      } else {
         host.mass = 1;
         host.scale = 1;
         host.velocity = 0;
@@ -691,6 +701,8 @@ const GooeyNav = ({
     };
 
     const wake = () => {
+      clearTimeout(idleTimer);
+      idleTimer = 0;
       if (raf || disposed) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -761,6 +773,14 @@ const GooeyNav = ({
     resizeObserver.observe(stage);
     resizeObserver.observe(list);
 
+    const onVisibilityOrIntro = () => {
+      if (!document.hidden && document.documentElement.dataset.introActive !== 'true') {
+        wake();
+      }
+    };
+    window.addEventListener('main:intro-state', onVisibilityOrIntro);
+    document.addEventListener('visibilitychange', onVisibilityOrIntro);
+
     list.addEventListener('pointerover', onOver);
     list.addEventListener('pointerleave', onLeave);
 
@@ -783,7 +803,10 @@ const GooeyNav = ({
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      clearTimeout(idleTimer);
       resizeObserver.disconnect();
+      window.removeEventListener('main:intro-state', onVisibilityOrIntro);
+      document.removeEventListener('visibilitychange', onVisibilityOrIntro);
       list.removeEventListener('pointerover', onOver);
       list.removeEventListener('pointerleave', onLeave);
       if (gl && pipeline) {

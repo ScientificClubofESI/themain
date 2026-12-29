@@ -48,9 +48,9 @@ float noise(vec2 p) {
 
 float fbm(vec2 p) {
   float value = 0.0;
-  float amp = 0.52;
+  float amp = 0.56;
   mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 3; i++) {
     value += amp * noise(p);
     p = rot * p * 2.03 + vec2(2.3, 6.7);
     amp *= 0.5;
@@ -91,8 +91,10 @@ void main() {
 
   // Subtle magnetic cursor warmth inside the void
   vec2 ptr = vec2((uPointer.x - uOrigin.x) * aspect, uPointer.y - uOrigin.y);
-  float ptrGlow = exp(-dot(p - ptr, p - ptr) * 9.5) * uPointerOn * (1.0 - uBlast);
-  curtain += vec3(0.95, 0.30, 0.05) * ptrGlow * 0.26;
+  if (uPointerOn > 0.005 && uBlast < 0.999) {
+    float ptrGlow = exp(-dot(p - ptr, p - ptr) * 9.5) * uPointerOn * (1.0 - uBlast);
+    curtain += vec3(0.95, 0.30, 0.05) * ptrGlow * 0.26;
+  }
 
   // Charging supernova core + contracting gravity ring
   float energy = uCharge * (1.0 - uImplode * 0.45);
@@ -107,17 +109,15 @@ void main() {
     float ringNoise = (noise(ringUv) - 0.5) * 0.032 * uCharge;
     float ring = exp(-pow((dist - pullR + ringNoise) / (0.014 + 0.018 * (1.0 - uCharge)), 2.0));
     curtain += moltenRamp(0.55 + uCharge * 0.45) * ring * (0.28 + uCharge * 0.85);
-  }
 
-  // Faint radial turbine rays emerging at high charge (even harmonic so zero seam at +-PI)
-  float rays = pow(abs(sin(angle * 10.0 + s1 * 1.4 - uTime * 1.4)), 6.0);
-  curtain += vec3(1.0, 0.42, 0.08) * rays * exp(-dist * 2.1) * pow(uCharge, 1.8) * 0.52;
+    // Faint radial turbine rays emerging at high charge (even harmonic so zero seam at +-PI)
+    float rays = pow(abs(sin(angle * 10.0 + s1 * 1.4 - uTime * 1.4)), 6.0);
+    curtain += vec3(1.0, 0.42, 0.08) * rays * exp(-dist * 2.1) * pow(uCharge, 1.8) * 0.52;
+  }
 
   // Pre-blast output: fully opaque curtain
   if (uBlast <= 0.0005) {
-    float filmGrain = (hash(gl_FragCoord.xy + fract(uTime) * 97.0) - 0.5) * 0.018;
-    curtain = max(vec3(0.0), curtain + filmGrain);
-    outColor = vec4(curtain, 1.0);
+    outColor = vec4(max(vec3(0.0), curtain), 1.0);
     return;
   }
 
@@ -241,6 +241,14 @@ export default function IgnitionIntroCanvas({
     const prog = gl ? buildShader(gl) : null;
     const ctx = fxCanvas.getContext("2d");
 
+    // Detect software WebGL (e.g. headless Chromium / low-end fallback) to scale cleanly
+    let isSoftwareGL = false;
+    if (gl) {
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      const rendererName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+      isSoftwareGL = /swiftshader|llvmpipe|software/i.test(rendererName);
+    }
+
     const view = { w: 1, h: 1, dpr: 1 };
     const pointer = { x: 0.5, y: 0.5, px: 0, py: 0, on: 0, targetOn: 0 };
     const trail = []; // silky molten cursor ribbon points
@@ -256,8 +264,9 @@ export default function IgnitionIntroCanvas({
     const resize = () => {
       view.w = Math.max(1, window.innerWidth);
       view.h = Math.max(1, window.innerHeight);
-      view.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-      const glScale = Math.min(view.dpr, 1.25);
+      view.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Soft volumetric smoke/glow upscales smoothly with bilinear filtering at huge GPU savings
+      const glScale = isSoftwareGL ? 0.32 : 0.55;
 
       glCanvas.width = Math.max(1, Math.round(view.w * glScale));
       glCanvas.height = Math.max(1, Math.round(view.h * glScale));
@@ -332,16 +341,26 @@ export default function IgnitionIntroCanvas({
 
     let raf = 0;
     let last = performance.now();
+    let lastDraw = 0;
     let elapsed = 0;
     let spawnAcc = 0;
 
     const frame = (now) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      elapsed += dt;
-
       const phase = phaseRef.current;
       const charge = chargeRef.current;
+      const isIdle = phase === "idle" && charge <= 0.005 && trail.length === 0;
+      const minInterval = isSoftwareGL && isIdle ? 80 : isIdle ? 34 : 0;
+
+      if (document.hidden || (minInterval > 0 && now - lastDraw < minInterval)) {
+        if (!finished) raf = requestAnimationFrame(frame);
+        return;
+      }
+
+      const dt = Math.min((now - last) / 1000, 0.08);
+      last = now;
+      lastDraw = now;
+      elapsed += dt;
+
       const cx = view.w * 0.5;
       const cy = view.h * 0.5;
 
